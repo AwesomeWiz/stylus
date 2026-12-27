@@ -40,7 +40,7 @@ the existing component foundation and modular monolith. Improve the product's
 hierarchy and workflow rather than applying a new coat of color. Core work must
 remain useful when AI is disabled or an optional worker is offline.
 
-Recommend five global destinations: **Home, Tasks, Boards, Marketing, Settings**.
+TASK-010B updates this earlier design. Use **Home, Tasks, Boards, Working Notes, Marketing, Settings** when Marketing is enabled. Working Notes opens `/notes`. The [current onboarding policy](ONBOARDING_UX.md) supersedes the historical waiting state and progress gate in the inventory below.
 Marketing appears only while enabled. Settings is a utility at the sidebar foot.
 The other four are everyday work destinations. This preserves a clear path to
 knowledge and administration without showing infrastructure alongside daily work.
@@ -168,7 +168,7 @@ RootLayout (theme and document only)
   Public/setup route groups -> AuthShell / OnboardingShell
   Authenticated boundary -> identity + current membership + narrow setup gate
     Workspace route group -> WorkspaceLayout -> persistent AppShell
-      Home / Tasks / Boards list / Marketing / Settings
+      Home / Tasks / Boards list / Working Notes / Marketing / Settings
     Canvas route group -> BoardShell -> /whiteboards/[boardId]
 ```
 

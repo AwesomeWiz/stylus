@@ -1457,3 +1457,11 @@ bypass. Real seed/cleanup round trips verify exact absence and unchanged control
 content before release acceptance. An always-run final step stops only the
 job-owned local stack. Official
 configuration validation is not proof of a successful remote release run.
+
+## ADR-059 - Separate membership from company profile progress
+
+Accepted for the usability branch. Server-verified active membership and an RLS-visible organization authorize entry. Profile completion controls publication of company context. Managers can resume the existing sequenced forms. Members can do permitted work independently. Switching organizations requires a fresh membership check, a server-set selection cookie and layout invalidation. No change to grants, row policies, stored progress or plugin permissions.
+
+## ADR-060 - Request-local task reads and membership composition
+
+Accepted for TASK-010C. Keep proxy validation and server identity verification separate. Use the existing membership foreign key for the current organization read. A read-only task handler may share verified promises within one invocation. No mutation, credential or result is cached across requests. Keep operational limits optional and local to each instance. [Measurements and boundaries](PERFORMANCE.md).
