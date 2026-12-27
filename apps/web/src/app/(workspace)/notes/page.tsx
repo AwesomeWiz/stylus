@@ -27,4 +27,4 @@ export default async function NotesPage({
   );
 }
 
-export const metadata = { title: "Notes" };
+export const metadata = { title: "Working Notes" };

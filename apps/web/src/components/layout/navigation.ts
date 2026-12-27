@@ -5,6 +5,7 @@ import {
   Home,
   LayoutDashboard,
   Library,
+  NotebookPen,
   ListChecks,
   Laptop,
   Settings,
@@ -26,6 +27,7 @@ const icons = {
   "flask-conical": FlaskConical,
   company: Building2,
   knowledge: Library,
+  notes: NotebookPen,
   jobs: ListChecks,
   workers: Laptop,
   team: Users,
@@ -51,6 +53,7 @@ export const coreNavigationGroups: NavigationGroup[] = [
       { label: "Home", icon: "home", href: "/home" },
       { label: "Tasks", icon: "tasks", href: "/tasks" },
       { label: "Boards", icon: "boards", href: "/whiteboards" },
+      { label: "Working Notes", icon: "notes", href: "/notes" },
     ],
   },
   {
@@ -67,8 +70,7 @@ export const settingsNavigation: NavigationItem[] = [
     icon: "company",
   },
   { label: "Team", href: "/team", icon: "team" },
-  { label: "Knowledge / Memory", href: "/memory", icon: "knowledge" },
-  { label: "Knowledge / Working Notes", href: "/notes", icon: "knowledge" },
+  { label: "Company Memory", href: "/memory", icon: "knowledge" },
   { label: "AI", href: "/ai", icon: "ai" },
   { label: "Integrations", href: "/settings/integrations", icon: "blocks" },
   { label: "Trusted Apps", href: "/apps", icon: "blocks" },
@@ -108,6 +110,7 @@ export function navigationContext(path: string) {
     (
       {
         "/home": "Home",
+        "/notes": "Working Notes",
         "/tasks": "Tasks",
         "/whiteboards": "Boards",
         "/apps/marketing": "Marketing",

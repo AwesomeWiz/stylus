@@ -31,7 +31,7 @@ export function useDraftSave({
     nav = useOnboardingNavigation();
   async function flush(): Promise<boolean> {
     if (timer.current) clearTimeout(timer.current);
-    if (draft.conflicted) return false;
+    if (draft.conflicted) return !dirty.current;
     if (flight.current) return flight.current;
     if (!dirty.current) return true;
     const run = async () => {

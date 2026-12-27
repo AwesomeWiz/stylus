@@ -136,7 +136,10 @@ describe("workspace routing and loading architecture", () => {
   });
   it("retains full company loaders, onboarding editing and direct plugin authorization", () => {
     expect(source("app/(workspace)/memory/page.tsx")).toContain(
-      "getOnboardingData",
+      "getCompanyKnowledge(context.organization.id)",
+    );
+    expect(source("modules/memory/server/data.ts")).toContain(
+      "getOnboardingData(organizationId)",
     );
     expect(source("app/(workspace)/company/profile/page.tsx")).toContain(
       "getCurrentOnboardingData",

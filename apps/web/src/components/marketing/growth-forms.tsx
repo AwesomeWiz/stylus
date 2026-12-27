@@ -190,8 +190,8 @@ export function GrowthRecordForm({
             true,
           )}
           <p className="text-muted-foreground text-xs">
-            Qualitative criteria are valid. Criteria are required before
-            Running; an outcome is never inferred automatically.
+            Before you start, describe what would count as success. You can use
+            observations or numbers.
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             {[

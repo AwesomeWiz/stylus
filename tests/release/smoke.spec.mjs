@@ -95,6 +95,15 @@ test("authenticated fictional Core and growth workflow", async ({ page }) => {
   const documentStarted = await page.evaluate(() => performance.timeOrigin);
   await page
     .getByRole("navigation", { name: "Primary navigation", exact: true })
+    .getByRole("link", { name: "Working Notes", exact: true })
+    .click();
+  await expect(page).toHaveURL((url) => url.pathname === "/notes");
+  await page.locator("#new-working-note").press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page
+    .getByRole("navigation", { name: "Primary navigation", exact: true })
     .getByRole("link", { name: "Tasks", exact: true })
     .click();
   await expect(

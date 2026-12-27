@@ -1,4 +1,3 @@
-import { Clock3 } from "lucide-react";
 import type { Route } from "next";
 import { notFound, redirect } from "next/navigation";
 
@@ -43,6 +42,7 @@ export default async function OnboardingStepPage({
     redirect(getOnboardingPath(savedStep) as Route);
 
   const canManage = canManageOrganization(data.context.membership.role);
+  if (!canManage) redirect("/company/profile");
   const draft =
     canManage && step.slug !== "review"
       ? await getOnboardingDraft(step.slug)
@@ -59,16 +59,7 @@ export default async function OnboardingStepPage({
       canNavigate={canManage}
       organizationName={data.context.organization.name}
     >
-      {!canManage ? (
-        <div className="border-border bg-muted/40 rounded-md border px-5 py-6">
-          <Clock3 aria-hidden="true" className="text-primary mb-3 size-5" />
-          <h2 className="font-semibold">Waiting for company setup</h2>
-          <p className="text-muted-foreground mt-2 max-w-xl text-sm leading-6">
-            An organization owner or administrator needs to finish this profile.
-            You can enter the workspace once setup is complete.
-          </p>
-        </div>
-      ) : step.slug === "review" ? (
+      {step.slug === "review" ? (
         <div className="space-y-7">
           {outstanding.length ? (
             <section
@@ -105,6 +96,7 @@ export default async function OnboardingStepPage({
           data={data}
           editing={editing}
           step={step.slug}
+          organizationName={data.context.organization.name}
           organizationId={data.context.organization.id}
           draft={draft!}
           returnToReview={query.return === "review"}

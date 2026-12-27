@@ -36,6 +36,7 @@ export function OnboardingStepForm({
   step,
   draft,
   organizationId,
+  organizationName,
   returnToReview = false,
 }: {
   data: StepData;
@@ -43,6 +44,7 @@ export function OnboardingStepForm({
   step: OnboardingStepSlug;
   draft: OnboardingDraft;
   organizationId: string;
+  organizationName?: string;
   returnToReview?: boolean;
 }) {
   const [state, dispatch, pending] = useActionState(
@@ -66,7 +68,12 @@ export function OnboardingStepForm({
         : "/organization/new";
   useEffect(() => {
     if (state.status === "error" || localErrors) {
-      form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+      const invalid = form.current?.querySelector<HTMLElement>(
+        "[aria-invalid=true]",
+      );
+      const section = invalid?.closest("details");
+      if (section) section.open = true;
+      invalid?.focus();
     }
   }, [state, localErrors]);
   async function resolve(keep: boolean) {
@@ -219,13 +226,17 @@ export function OnboardingStepForm({
           className="min-w-0"
         >
           <OnboardingErrorsContext value={errors}>
-            <StepFields data={data} errors={errors} step={step} />
+            <StepFields
+              organizationName={organizationName}
+              data={data}
+              errors={errors}
+              step={step}
+            />
           </OnboardingErrorsContext>
         </fieldset>
         {step === "competitors" ? (
           <p className="text-muted-foreground text-sm">
-            No competitors known? Keep the list empty and Continue to skip for
-            now.
+            You can leave this list empty and continue.
           </p>
         ) : null}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-5">

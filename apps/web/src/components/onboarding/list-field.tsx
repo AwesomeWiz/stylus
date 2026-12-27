@@ -13,12 +13,14 @@ export function ListField({
   label,
   name,
   placeholder,
+  required = false,
 }: {
   description?: string;
   initialValues?: string[];
   label: string;
   name: string;
   placeholder: string;
+  required?: boolean;
 }) {
   const generatedId = useId();
   const draft = useOnboardingDraft();
@@ -29,7 +31,10 @@ export function ListField({
 
   return (
     <fieldset className="space-y-2">
-      <legend className="text-sm font-medium">{label}</legend>
+      <legend className="text-sm font-medium">
+        {label}
+        {required ? <span className="text-destructive"> *</span> : null}
+      </legend>
       {error ? (
         <p
           id={`${generatedId}-error`}
@@ -40,14 +45,23 @@ export function ListField({
         </p>
       ) : null}
       {description ? (
-        <p className="text-muted-foreground text-xs leading-5">{description}</p>
+        <p id={generatedId} className="text-muted-foreground text-xs leading-5">
+          {description}
+        </p>
       ) : null}
       {items.map((item, index) => (
         <div className="flex gap-2" key={`${generatedId}-${index}`}>
           <Input
             aria-label={`${label} item ${index + 1}`}
+            aria-required={(required && items.length === 1) || undefined}
             aria-invalid={!!error || undefined}
-            aria-describedby={error ? `${generatedId}-error` : undefined}
+            aria-describedby={
+              error
+                ? `${generatedId}-error`
+                : description
+                  ? generatedId
+                  : undefined
+            }
             maxLength={160}
             name={name}
             onChange={(event) =>

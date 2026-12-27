@@ -32,6 +32,7 @@ export function NavigationLink({
 }) {
   return (
     <Link
+      prefetch={false}
       href={href as Route}
       className={className}
       aria-current={current ? "page" : undefined}

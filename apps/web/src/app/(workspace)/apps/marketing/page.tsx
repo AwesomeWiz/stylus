@@ -18,8 +18,7 @@ export default async function MarketingOverviewPage() {
     {
       title: "What are we testing?",
       href: "/apps/marketing/experiments",
-      empty:
-        "No active experiments. Start with a testable belief and clear criteria.",
+      empty: "No active experiments. Choose a hypothesis to test.",
       rows: data.experiments.map((r) => ({
         id: r.id,
         title: r.title,
@@ -90,7 +89,7 @@ export default async function MarketingOverviewPage() {
       activePath="/apps/marketing"
       context={context}
       title="Marketing"
-      description="Turn evidence into hypotheses, deliberate tests and durable learning."
+      description="Follow customer evidence from a hypothesis to the experiment result."
     >
       {empty ? (
         <section className="mb-8 space-y-3 border-b pb-6">

@@ -35,13 +35,14 @@ export async function getCompanyMemory(organizationId: string, id: string) {
 export async function getCompanyKnowledge(
   organizationId: string,
 ): Promise<CompanyKnowledge> {
-  const onboarding = await getOnboardingData(organizationId);
+  const profile = await getOnboardingData(organizationId);
+  const published = profile.progress?.completed_at ? profile : null;
   return composeCompanyKnowledge({
-    audience: onboarding.audience,
-    brand: onboarding.brand,
-    company: onboarding.company,
-    competitors: onboarding.competitors,
-    marketing: onboarding.marketing,
+    audience: published?.audience ?? null,
+    brand: published?.brand ?? null,
+    company: published?.company ?? null,
+    competitors: published?.competitors ?? [],
+    marketing: published?.marketing ?? null,
     organizationId,
   });
 }

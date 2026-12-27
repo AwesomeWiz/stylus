@@ -67,6 +67,7 @@ describe("memory server data", () => {
     mocks.createClient.mockResolvedValue({ rpc: mocks.rpc });
     mocks.rpc.mockResolvedValue({ data: [], error: null });
     mocks.getOnboarding.mockResolvedValue({
+      progress: { completed_at: "2026-12-01" },
       audience: null,
       brand: null,
       company: {
@@ -88,6 +89,17 @@ describe("memory server data", () => {
       "Current profile name",
     );
     expect(mocks.createClient).not.toHaveBeenCalled();
+  });
+
+  it("excludes unfinished profile answers from company context", async () => {
+    mocks.getOnboarding.mockResolvedValueOnce({
+      progress: { completed_at: null },
+      company: { company_name: "Unreviewed" },
+      competitors: [{ name: "Draft" }],
+    });
+    const knowledge = await getCompanyKnowledge(organizationId);
+    expect(knowledge.sections.identity).toBeNull();
+    expect(knowledge.sections.competitors).toEqual([]);
   });
 
   it("uses the bounded company-only search RPC", async () => {

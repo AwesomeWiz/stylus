@@ -140,6 +140,8 @@ function ReelUpload({ competitorId }: { competitorId: string }) {
       </label>
       <input
         accept="video/mp4,.mp4"
+        aria-label="Reel video (MP4)"
+        tabIndex={-1}
         className="sr-only"
         onChange={(event) => void selected(event.target.files?.[0])}
         ref={input}

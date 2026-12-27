@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  getWorkspaceRouteDecision,
+  getProfileResumePath,
   shouldRedirectCompletedOnboarding,
 } from "./routing";
 
 describe("company onboarding routing", () => {
   it("resumes managers at their durable saved step", () => {
     expect(
-      getWorkspaceRouteDecision({
+      getProfileResumePath({
         completedAt: null,
         currentStep: 5,
         role: "OWNER",
@@ -18,7 +18,7 @@ describe("company onboarding routing", () => {
 
   it("keeps refresh and login recovery on the step persisted by one submission", () => {
     expect(
-      getWorkspaceRouteDecision({
+      getProfileResumePath({
         completedAt: null,
         currentStep: 2,
         role: "OWNER",
@@ -26,19 +26,19 @@ describe("company onboarding routing", () => {
     ).toBe("/onboarding/problem");
   });
 
-  it("sends non-managers to the waiting state without granting mutation rights", () => {
+  it("keeps non-managers out of the profile editor", () => {
     expect(
-      getWorkspaceRouteDecision({
+      getProfileResumePath({
         completedAt: null,
         currentStep: 4,
         role: "VIEWER",
       }),
-    ).toBe("/onboarding/company");
+    ).toBeNull();
   });
 
   it("does not reintroduce onboarding after completion", () => {
     expect(
-      getWorkspaceRouteDecision({
+      getProfileResumePath({
         completedAt: "2026-08-25T00:00:00Z",
         currentStep: 8,
         role: "OWNER",

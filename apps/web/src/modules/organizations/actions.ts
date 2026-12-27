@@ -51,5 +51,5 @@ export async function createOrganizationAction(
   }
 
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect("/home");
 }

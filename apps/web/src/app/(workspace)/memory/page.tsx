@@ -1,17 +1,14 @@
-import type { Route } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentOrganizationContext } from "@/modules/organizations/server/context";
-import { getWorkspaceRouteDecision } from "@/modules/onboarding/routing";
 import { MemoryWorkspace } from "@/components/memory/memory-workspace";
 import { canMutateCompanyMemory } from "@/modules/memory/authorization";
-import { composeCompanyKnowledge } from "@/modules/memory/company-knowledge";
 import { memoryFilterSchema } from "@/modules/memory/schemas";
 import {
+  getCompanyKnowledge,
   getCompanyMemories,
   getCompanyMemory,
 } from "@/modules/memory/server/data";
-import { getOnboardingData } from "@/modules/onboarding/server/data";
 
 function first(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -24,16 +21,6 @@ export default async function MemoryPage({
 }) {
   const context = await getCurrentOrganizationContext();
   if (!context) redirect("/organization/new");
-
-  const onboarding = await getOnboardingData(context.organization.id);
-  // This page consumes the full profile; reuse its progress instead of making
-  // an additional narrow setup query.
-  const decision = getWorkspaceRouteDecision({
-    completedAt: onboarding.progress?.completed_at ?? null,
-    currentStep: onboarding.progress?.current_step ?? 1,
-    role: context.membership.role,
-  });
-  if (decision) redirect(decision as Route);
 
   const raw = await searchParams;
   const parsedFilters = memoryFilterSchema.safeParse({
@@ -64,14 +51,7 @@ export default async function MemoryPage({
         </Link>
       </section>
     );
-  const companyKnowledge = composeCompanyKnowledge({
-    audience: onboarding.audience,
-    brand: onboarding.brand,
-    company: onboarding.company,
-    competitors: onboarding.competitors,
-    marketing: onboarding.marketing,
-    organizationId: context.organization.id,
-  });
+  const companyKnowledge = await getCompanyKnowledge(context.organization.id);
   return (
     <>
       {selected ? (

@@ -21,7 +21,7 @@ export default async function CompetitorDetailPage({
     <MarketingPage
       activePath="/apps/marketing/competitors"
       context={context}
-      description="Upload permitted MP4 media and review durable competitor Reel intelligence."
+      description="Upload an MP4 you have permission to use and review the Reel analysis."
       title={detail.competitor.name}
     >
       <CompetitorReels

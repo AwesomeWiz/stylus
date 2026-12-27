@@ -15,7 +15,7 @@ export default async function OrganizationSetupPage() {
 
   return (
     <AuthShell
-      description="This organization is the secure boundary for your team’s data and future workspaces."
+      description="You’ll be the owner. You can add a company profile later in Settings."
       title="Set up your organization"
     >
       <div className="bg-muted mb-5 flex gap-3 rounded-md px-3 py-3 text-sm leading-5">
@@ -23,10 +23,7 @@ export default async function OrganizationSetupPage() {
           aria-hidden="true"
           className="text-primary mt-0.5 size-4 shrink-0"
         />
-        <p>
-          You will become the organization owner. You can invite teammates from
-          Settings after company setup.
-        </p>
+        <p>Joining an existing team? Open your invitation link instead.</p>
       </div>
       <OrganizationSetupForm />
     </AuthShell>

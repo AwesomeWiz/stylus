@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   getContext: vi.fn(),
+  requireMembership: vi.fn(),
   revalidatePath: vi.fn(),
   rpc: vi.fn(),
   setCookie: vi.fn(),
@@ -15,12 +16,17 @@ vi.mock("next/headers", () => ({
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
 vi.mock("@/modules/organizations/server/context", () => ({
   getCurrentOrganizationContext: mocks.getContext,
+  requireOrganizationMembership: mocks.requireMembership,
 }));
 vi.mock("@/lib/supabase/server", () => ({
   createServerSupabaseClient: vi.fn(async () => ({ rpc: mocks.rpc })),
 }));
 
-import { inviteTeamMemberAction, acceptInvitationAction } from "./team-actions";
+import {
+  switchOrganizationAction,
+  inviteTeamMemberAction,
+  acceptInvitationAction,
+} from "./team-actions";
 
 const organizationId = "10000000-0000-4000-8000-000000000001";
 
@@ -38,11 +44,35 @@ describe("organization invitation actions", () => {
     mocks.rpc.mockResolvedValue({ data: "invite-id", error: null });
   });
 
+  it("sets a workspace cookie only after rechecking active membership", async () => {
+    const form = new FormData();
+    form.set("organizationId", organizationId);
+    mocks.requireMembership.mockRejectedValueOnce(new Error("removed"));
+    await expect(switchOrganizationAction(form)).rejects.toThrow(
+      "redirect:/settings?switchFailed=1",
+    );
+    expect(mocks.setCookie).not.toHaveBeenCalled();
+    mocks.requireMembership.mockResolvedValueOnce({
+      organization: { id: organizationId },
+    });
+    await expect(switchOrganizationAction(form)).rejects.toThrow(
+      "redirect:/home",
+    );
+    expect(mocks.requireMembership).toHaveBeenCalledWith(organizationId);
+    expect(mocks.setCookie).toHaveBeenCalledWith(
+      "stylus_organization_id",
+      organizationId,
+      expect.objectContaining({ httpOnly: true, sameSite: "lax" }),
+    );
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/", "layout");
+  });
   it("accepts through the existing verified RPC/cookie boundary and enters Home", async () => {
     mocks.rpc.mockResolvedValue({ data: organizationId, error: null });
     const form = new FormData();
     form.set("token", "a".repeat(43));
-    await expect(acceptInvitationAction(form)).rejects.toThrow("redirect:/");
+    await expect(acceptInvitationAction(form)).rejects.toThrow(
+      "redirect:/home",
+    );
     expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith(
       "accept_organization_invitation",
       { p_token: "a".repeat(43) },
