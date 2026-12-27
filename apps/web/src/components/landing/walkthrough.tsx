@@ -19,7 +19,7 @@ const steps = [
     width: 720,
     height: 275,
     title: "Where do new teams hesitate?",
-    text: "In a setup session, participants pause when every choice appears at once. The team saves the observation as EVID-1 so anyone can trace the idea back to its source.",
+    text: "People hesitate when they see every setup choice at once. Paper Orbit saves the observation as EVID-1.",
     alt: "Research Evidence record EVID-1 with the setup observation and a Create Hypothesis from Evidence link.",
   },
   {
@@ -39,7 +39,7 @@ const steps = [
     width: 715,
     height: 348,
     title: "Compare two ways to start",
-    text: "The guided setup experiment compares all choices at once with a progressive version. The team sets a criterion before the test: six of eight sessions should reach a first shared task without help.",
+    text: "The team compares two setups. The target is for at least six of eight teams to reach their first shared task without help.",
     alt: "Guided setup test plan with its linked hypothesis and success criterion.",
   },
   {
@@ -59,7 +59,7 @@ const steps = [
     width: 832,
     height: 390,
     title: "Decide what deserves another test",
-    text: "Six of eight sample sessions completed the first step. The team records a cautious conclusion: try it with real participants. The Learning links back to the experiment and EVID-1.",
+    text: "Six of eight simulated sessions finished the first step. Did teams reach a shared task without help? The result doesn’t say. Paper Orbit plans to check with real participants.",
     alt: "Accepted conclusion, guided setup experiment result and original EVID-1 source in the Learning record.",
   },
 ];

@@ -116,8 +116,8 @@ export default function LandingPage() {
               <em>{headlineWords("product decisions")}</em>
             </h1>
             <p className={styles.lede}>
-              Stylus helps early-stage teams turn customer observations into
-              experiments, track the work and remember what they learned.
+              Link customer feedback to the experiment it inspired. Follow the
+              tasks your team took on and see what changed after the test.
             </p>
             <div className={styles.actions}>
               <Link
@@ -163,7 +163,7 @@ export default function LandingPage() {
                     width={1360}
                     height={765}
                     alt="Paper Orbit board with the task Build the guided setup variant, assigned to Alex."
-                    loading="eager"
+                    loading="lazy"
                     fetchPriority="high"
                   />
                 </picture>
@@ -191,12 +191,11 @@ export default function LandingPage() {
           id="walkthrough"
           aria-labelledby="tour-heading"
         >
-          <p className={styles.kicker}>Product walkthrough</p>
-          <h2 id="tour-heading">Follow one onboarding decision</h2>
+          <h2 id="tour-heading">How Paper Orbit tests a simpler setup</h2>
           <Walkthrough />
           <details className={styles.replay}>
             <summary>
-              <Clapperboard size={18} /> Watch the operating loop{" "}
+              <Clapperboard size={18} /> Watch the walkthrough{" "}
               <span>8 sec</span>
             </summary>
             <Recording
@@ -207,7 +206,6 @@ export default function LandingPage() {
         </section>
         <section className={styles.feature} aria-labelledby="boards-heading">
           <div className={styles.featureCopy}>
-            <p className={styles.kicker}>Boards</p>
             <h2 id="boards-heading">Put the whole workshop on one board</h2>
             <p>
               Group workshop notes in sections, sketch a shape beside the
@@ -230,13 +228,10 @@ export default function LandingPage() {
         </section>
         <section className={styles.tasks} aria-labelledby="tasks-heading">
           <div className={styles.featureCopy}>
-            <p className={styles.kicker}>Daily execution</p>
-            <h2 id="tasks-heading">See what has to happen first</h2>
+            <h2 id="tasks-heading">See which tasks are blocked</h2>
             <p>
-              Home brings due dates, blocked work and recent activity into one
-              view. In Tasks, Riley can open the measurement task and see
-              exactly what blocks it. The prerequisite leads to Alex’s build
-              task, and the milestone keeps both tied to the onboarding test.
+              Riley can’t measure the new setup until Alex builds it. Home flags
+              the blocked task. Open it to see the prerequisite and who owns it.
             </p>
           </div>
           <div className={styles.taskCaptures}>
@@ -268,7 +263,6 @@ export default function LandingPage() {
           aria-labelledby="knowledge-heading"
         >
           <div>
-            <p className={styles.kicker}>Knowledge and collaboration</p>
             <h2 id="knowledge-heading">Keep the reason with the decision</h2>
             <p>
               Paper Orbit can keep interview notes while the experiment runs,
@@ -293,8 +287,7 @@ export default function LandingPage() {
           </RevealFigure>
         </section>
         <section className={styles.extensions} aria-labelledby="extend-heading">
-          <p className={styles.kicker}>Optional capabilities</p>
-          <h2 id="extend-heading">Bring in the context your team uses</h2>
+          <h2 id="extend-heading">Optional tools and integrations</h2>
           <div>
             <article>
               <FlaskConical />
@@ -310,8 +303,8 @@ export default function LandingPage() {
               <h3>GitHub and Drive</h3>
               <p>
                 Connect selected repositories to reference issues, commits and
-                pull requests. With Drive connected, find and link files by
-                metadata; their contents stay in Drive.
+                pull requests. Search for Drive files by name and link them
+                without copying their contents.
               </p>
             </article>
             <article>
@@ -351,6 +344,9 @@ export default function LandingPage() {
       </LandingMain>
       <footer className={styles.footer}>
         <span>Stylus · AGPL-3.0-only</span>
+        <Link href="/about" className={styles.textLink}>
+          About Stylus
+        </Link>
         <a className={styles.textLink} href={repository}>
           Source on GitHub <ArrowUpRight size={14} />
         </a>

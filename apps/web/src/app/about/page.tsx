@@ -3,7 +3,7 @@ import Link from "next/link";
 import { serverEnv } from "@/lib/env/server";
 
 const description =
-  "Stylus is an open-source operating system for early-stage teams to turn customer and market evidence into experiments, decisions, execution and learning.";
+  "Stylus is an open-source workspace for early-stage teams. Trace a product decision back to the customer feedback that prompted it.";
 
 export const metadata: Metadata = {
   title: "From evidence to execution",
@@ -26,20 +26,22 @@ export default function AboutPage() {
     <main className="bg-background text-foreground min-h-dvh px-6 py-12">
       <article className="mx-auto max-w-4xl space-y-8">
         <header className="space-y-4">
-          <p className="text-primary font-semibold">Stylus</p>
+          <Link className="text-primary font-semibold underline" href="/">
+            Stylus home
+          </Link>
           <h1 className="text-3xl font-semibold">
             From evidence to execution.
           </h1>
           <p className="max-w-prose text-lg">{description}</p>
           <p>
-            Bring research, ideas, Experiments, Tasks, Boards and team knowledge
-            into one connected workspace. Built for founders and small teams.
-            Self-hostable, with optional AI and integrations.
+            Keep interview notes alongside the tasks they inform. Your team can
+            run Stylus on its own infrastructure.
           </p>
           <nav
             aria-label="Product links"
             className="flex flex-wrap gap-6 underline"
           >
+            <Link href="/signup">Create an account</Link>
             <Link href="/login">Sign in</Link>
             <a href="https://github.com/AwesomeWiz/stylus">
               Source and self-hosting guide
@@ -48,21 +50,20 @@ export default function AboutPage() {
         </header>
         <section className="space-y-3" aria-labelledby="loop-heading">
           <h2 id="loop-heading" className="text-xl font-semibold">
-            A workspace for the operating loop
+            How evidence informs the work
           </h2>
           <p>
-            Evidence → Hypothesis → Experiment → Tasks and decisions → Learning
-            → explicit Company Memory.
+            With Marketing enabled, turn an observation into a hypothesis and
+            plan an experiment. Link the tasks needed to run it, then record
+            what you learned.
           </p>
           <p>
-            Connect daily execution with the evidence behind it. Boards link to
-            actual Stylus records. Working Notes stay separate from approved
-            Company Memory; promotion is explicit and reviewed.
+            Boards link to the records themselves. Working Notes stay separate
+            from Company Memory until someone reviews and approves them.
           </p>
           <p>
-            Core works without AI or external integrations. Optional
-            integrations connect GitHub, Drive metadata and Calendar events;
-            Calendar creation is explicit, with no automatic sync.
+            AI and integrations are optional. Link a GitHub issue, a Drive file
+            or a Calendar event. You choose when to create calendar events.
           </p>
         </section>
         <figure>

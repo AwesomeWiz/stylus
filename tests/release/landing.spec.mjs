@@ -243,3 +243,19 @@ test("captures share a bounded stage and settle on one record across layouts", a
     ),
   ).toBe(true);
 });
+
+test("signup retains contact details and focuses the first invalid field", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Try Stylus" }).click();
+  await page.getByLabel("Full name").fill("Ari Example");
+  await page.getByLabel("Email address").fill("incorrect");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByLabel("Email address")).toBeFocused();
+  await expect(page.getByLabel("Email address")).toHaveValue("incorrect");
+  await expect(page.getByLabel("Full name")).toHaveValue("Ari Example");
+  await expect(page.getByLabel("Email address")).toHaveAccessibleDescription(
+    "Enter a valid email address.",
+  );
+});
