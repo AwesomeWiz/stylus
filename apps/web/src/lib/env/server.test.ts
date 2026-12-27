@@ -3,6 +3,16 @@ import { describe, expect, it } from "vitest";
 import { parseServerEnvironment } from "./server";
 
 describe("server environment validation", () => {
+  it("keeps task read limits optional and rejects non-positive or fractional limits", () => {
+    const parse = (value: string) =>
+      parseServerEnvironment({
+        NODE_ENV: "test",
+        STYLUS_TASK_READ_CONCURRENCY: value,
+      }).STYLUS_TASK_READ_CONCURRENCY;
+    expect(parse("")).toBeUndefined();
+    expect(parse("4")).toBe(4);
+    for (const v of ["0", "-2", "1.5", "abc"]) expect(() => parse(v)).toThrow();
+  });
   it("accepts an optional public source offer and rejects unsafe or credential-bearing links", () => {
     expect(
       parseServerEnvironment({

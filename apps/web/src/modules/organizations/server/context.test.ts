@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   from: vi.fn(),
   request: 0,
   removed: false,
+  hidden: false,
 }));
 // Model separate RSC request scopes; React.cache intentionally does not memoize
 // outside a server render in ordinary Vitest execution.
@@ -39,6 +40,7 @@ const other = "10000000-0000-4000-8000-000000000002";
 beforeEach(() => {
   mocks.request++;
   mocks.removed = false;
+  mocks.hidden = false;
   vi.clearAllMocks();
   mocks.user.mockResolvedValue({
     id: "user",
@@ -56,6 +58,9 @@ beforeEach(() => {
             ? null
             : {
                 organization_id: org,
+                organization: mocks.hidden
+                  ? null
+                  : { id: org, name: "Company" },
                 user_id: "user",
                 removed_at: null,
                 role: "MEMBER",
@@ -81,13 +86,12 @@ beforeEach(() => {
 });
 
 describe("request-scoped organization read context", () => {
-  it("resolves selected membership once and organization once, reusing read composition", async () => {
+  it("resolves selected membership and organization in one query, reusing read composition", async () => {
     const context = await getCurrentOrganizationContext();
     expect(await getCurrentOrganizationContext()).toBe(context);
     expect(await getOrganizationContextForRead(org)).toBe(context);
     expect(mocks.from.mock.calls.map(([table]) => table)).toEqual([
       "memberships",
-      "organizations",
     ]);
   });
   it("never turns a foreign selected cookie into tenant authority", async () => {
@@ -96,7 +100,6 @@ describe("request-scoped organization read context", () => {
     expect(mocks.from.mock.calls.map(([table]) => table)).toEqual([
       "memberships",
       "memberships",
-      "organizations",
     ]);
     await expect(getOrganizationContextForRead(other)).rejects.toThrow(
       "Organization membership required",
@@ -116,16 +119,7 @@ describe("request-scoped organization read context", () => {
     expect(await getCurrentOrganizationContext()).toBeNull();
   });
   it("fails closed if the organization cannot be read", async () => {
-    const original = mocks.from.getMockImplementation()!;
-    mocks.from.mockImplementation((table) =>
-      table === "organizations"
-        ? {
-            select: () => ({
-              eq: () => ({ single: async () => ({ data: null, error: {} }) }),
-            }),
-          }
-        : original(table),
-    );
+    mocks.hidden = true;
     await expect(getCurrentOrganizationContext()).rejects.toThrow(
       "Organization membership required",
     );

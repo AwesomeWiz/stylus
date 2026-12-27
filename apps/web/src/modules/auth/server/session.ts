@@ -1,6 +1,6 @@
 import "server-only";
 
-import { cache } from "react";
+import { requestRead } from "@/lib/read-scope";
 
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -10,7 +10,7 @@ export interface AuthenticatedUser {
   id: string;
 }
 
-export const getAuthenticatedUser = cache(
+export const getAuthenticatedUser = requestRead(
   async (): Promise<AuthenticatedUser | null> => {
     const supabase = await createServerSupabaseClient();
     const { data, error } = await supabase.auth.getUser();

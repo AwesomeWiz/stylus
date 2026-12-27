@@ -1,3 +1,5 @@
+import { serverEnv } from "@/lib/env/server";
+import { withReadScope } from "@/lib/read-scope";
 import { z } from "zod";
 import { getAuthenticatedUser } from "@/modules/auth/server/session";
 import { getCurrentOrganizationContext } from "@/modules/organizations/server/context";
@@ -26,6 +28,8 @@ function unavailable(status: number) {
   return Response.json({ status: "unavailable" }, { status, headers });
 }
 
+// Counts only. Do not store credentials, responses or queued requests.
+const activeReads = new Map<string, number>();
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ taskId: string }> },
@@ -40,34 +44,55 @@ export async function GET(
     taskId: (await params).taskId,
   });
   if (!parsed.success) return unavailable(400);
-  try {
-    if (!(await getAuthenticatedUser())) return unavailable(401);
-    const context = await getCurrentOrganizationContext();
-    if (!context || context.organization.id !== parsed.data.organizationId)
-      return unavailable(403);
-    const { taskId, organizationId, kind, beforeId, beforeCreatedAt } =
-      parsed.data;
-    const input = { taskId, organizationId };
-    // Each existing helper retains its own fresh tenant/entity checks. Never use
-    // a layout, expected organization or frontend role as mutation/read authority.
-    const data =
-      kind === "detail"
-        ? await loadTaskDetail(input)
-        : kind === "comments"
-          ? await loadTaskComments({
-              ...input,
-              ...(beforeId && beforeCreatedAt
-                ? { before: { id: beforeId, createdAt: beforeCreatedAt } }
-                : {}),
-            })
-          : kind === "execution"
-            ? await readTaskExecutionAction({ taskId })
-            : await loadEntityProvenance({
-                entityType: "core.task",
-                entityId: taskId,
-              });
-    return Response.json(data, { headers });
-  } catch {
-    return Response.json({ status: "error" }, { status: 503, headers });
-  }
+  return withReadScope(async () => {
+    try {
+      if (!(await getAuthenticatedUser())) return unavailable(401);
+      const context = await getCurrentOrganizationContext();
+      if (!context || context.organization.id !== parsed.data.organizationId)
+        return unavailable(403);
+      const { taskId, organizationId, kind, beforeId, beforeCreatedAt } =
+        parsed.data;
+      const limit = serverEnv.STYLUS_TASK_READ_CONCURRENCY;
+      if (limit) {
+        const active = activeReads.get(organizationId) ?? 0;
+        if (active >= limit) {
+          return Response.json(
+            { status: "error" },
+            { status: 429, headers: { ...headers, "Retry-After": "1" } },
+          );
+        }
+        activeReads.set(organizationId, active + 1);
+      }
+      try {
+        const input = { taskId, organizationId };
+        // Each existing helper retains its own fresh tenant/entity checks. Never use
+        // a layout, expected organization or frontend role as mutation/read authority.
+        const data =
+          kind === "detail"
+            ? await loadTaskDetail(input)
+            : kind === "comments"
+              ? await loadTaskComments({
+                  ...input,
+                  ...(beforeId && beforeCreatedAt
+                    ? { before: { id: beforeId, createdAt: beforeCreatedAt } }
+                    : {}),
+                })
+              : kind === "execution"
+                ? await readTaskExecutionAction({ taskId })
+                : await loadEntityProvenance({
+                    entityType: "core.task",
+                    entityId: taskId,
+                  });
+        return Response.json(data, { headers });
+      } finally {
+        if (limit) {
+          const remaining = (activeReads.get(organizationId) ?? 1) - 1;
+          if (remaining) activeReads.set(organizationId, remaining);
+          else activeReads.delete(organizationId);
+        }
+      }
+    } catch {
+      return Response.json({ status: "error" }, { status: 503, headers });
+    }
+  });
 }

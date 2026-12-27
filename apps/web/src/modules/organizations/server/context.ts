@@ -1,5 +1,6 @@
 import "server-only";
 
+import { requestRead } from "@/lib/read-scope";
 import { cache } from "react";
 import { cookies } from "next/headers";
 
@@ -64,42 +65,41 @@ export async function requireOrganizationMembership(organizationId: string) {
   return { membership, organization, user } satisfies OrganizationContext;
 }
 
-export const getCurrentOrganizationContext = cache(
+export const getCurrentOrganizationContext = requestRead(
   async (): Promise<OrganizationContext | null> => {
     const user = await requireAuthenticatedUser();
     const supabase = await createServerSupabaseClient();
     const selectedOrganizationId = (await cookies()).get(
       "stylus_organization_id",
     )?.value;
-    const baseQuery = supabase
-      .from("memberships")
-      .select("created_at, organization_id, removed_at, role, user_id")
-      .eq("user_id", user.id)
-      .is("removed_at", null);
-    const selectedResult = selectedOrganizationId
-      ? await baseQuery
+    // Keep the outer relationship so a missing or RLS-hidden organization
+    // fails closed instead of silently selecting another membership.
+    const activeMemberships = () =>
+      supabase
+        .from("memberships")
+        .select(
+          "created_at, organization_id, removed_at, role, user_id, organization:organizations(id,name,created_at,created_by,updated_at)",
+        )
+        .eq("user_id", user.id)
+        .is("removed_at", null);
+    const selected = selectedOrganizationId
+      ? await activeMemberships()
           .eq("organization_id", selectedOrganizationId)
           .maybeSingle()
-      : { data: null, error: null };
-    const fallbackResult = selectedResult.data
-      ? selectedResult
-      : await supabase
-          .from("memberships")
-          .select("created_at, organization_id, removed_at, role, user_id")
-          .eq("user_id", user.id)
-          .is("removed_at", null)
+      : null;
+    const { data, error } = selected?.data
+      ? selected
+      : await activeMemberships()
           .order("created_at", { ascending: true })
           .limit(1)
           .maybeSingle();
-    const { data: membership, error } = fallbackResult;
 
     if (error) {
       throw new OrganizationAccessDeniedError();
     }
 
-    if (!membership) {
-      return null;
-    }
+    if (!data) return null;
+    const { organization, ...membership } = data;
 
     // This row was just read for the authenticated user. Validate it without
     // selecting it a second time. React cache lasts only for this request;
@@ -109,12 +109,7 @@ export const getCurrentOrganizationContext = cache(
       organizationId: membership.organization_id,
       userId: user.id,
     });
-    const { data: organization, error: organizationError } = await supabase
-      .from("organizations")
-      .select("created_at, created_by, id, name, updated_at")
-      .eq("id", membership.organization_id)
-      .single();
-    if (organizationError || !organization) {
+    if (!organization || organization.id !== membership.organization_id) {
       throw new OrganizationAccessDeniedError();
     }
     return { membership, organization, user } satisfies OrganizationContext;
