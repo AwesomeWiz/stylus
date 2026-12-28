@@ -49,6 +49,15 @@ describe("deterministic article extraction", () => {
     ).toEqual([]);
   });
 
+  it("handles mixed-case markup, character references, and omitted paragraph endings", () => {
+    const result = extractArticleContent(
+      "<TITLE>Research &amp; discovery</TITLE><MAIN><P>Teams share research<P>Founders compare notes</MAIN>",
+    );
+    expect(result.title).toBe("Research & discovery");
+    expect(result.chunks.join(" ")).toContain("Teams share research");
+    expect(result.chunks.join(" ")).toContain("Founders compare notes");
+  });
+
   it("rejects null-byte content as an extraction failure", () => {
     expect(() => extractArticleContent("<main>unsafe\0content</main>")).toThrow(
       "Article extraction failed",

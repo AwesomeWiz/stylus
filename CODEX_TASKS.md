@@ -2,6 +2,13 @@
 
 # Current
 
+## TASK-010 dependency remediation
+
+Updated the two pinned research parsers and the affected transitive packages
+without overrides. Live full and production-only npm audits after npm ci
+reported zero findings. The [dependency report](docs/TASK-010-DEPENDENCIES.md)
+records the advisory paths and verification. Hosted preview remains a release gate.
+
 ## TASK-010D release readiness, 27 December 2026
 
 The [release assessment](docs/TASK-010-RELEASE.md) records deployment parity,

@@ -373,6 +373,21 @@ describe("research source adapters", () => {
       parseFeed('<!DOCTYPE rss [<!ENTITY x "secret">]><rss />'),
     ).toThrow();
     expect(() => parseFeed("<html><body>not a feed</body></html>")).toThrow();
+    expect(() => parseFeed("<rss><channel></rss>")).toThrow();
+  });
+
+  it("preserves Atom entry attributes, leading zeroes, and CDATA", () => {
+    const [entry] = parseFeed(
+      '<feed xmlns="http://www.w3.org/2005/Atom"><entry><id>0007</id><title><![CDATA[Research & notes]]></title><link rel="alternate" href="https://example.test/research"/></entry></feed>',
+    );
+    expect(entry).toMatchObject({
+      id: "0007",
+      title: "Research & notes",
+      link: {
+        "@rel": "alternate",
+        "@href": "https://example.test/research",
+      },
+    });
   });
 });
 
