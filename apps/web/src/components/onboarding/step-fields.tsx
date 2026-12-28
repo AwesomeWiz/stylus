@@ -40,10 +40,12 @@ const firstError = (
 ) => errors?.[name]?.[0];
 
 export function StepFields({
+  organizationName,
   data,
   errors,
   step,
 }: {
+  organizationName?: string;
   data: StepData;
   errors?: Record<string, string[]>;
   step: OnboardingStepSlug;
@@ -61,7 +63,7 @@ export function StepFields({
             required
           >
             <Input
-              defaultValue={company?.company_name}
+              defaultValue={company?.company_name ?? organizationName}
               id="companyName"
               name="companyName"
             />
@@ -81,7 +83,7 @@ export function StepFields({
           </FormField>
         </div>
         <FormField
-          description="One or two sentences that make the company understandable."
+          description="What does your company do? Use at least 10 characters."
           error={firstError(errors, "shortDescription")}
           label="Short description"
           name="shortDescription"
@@ -147,7 +149,7 @@ export function StepFields({
     return (
       <div className="space-y-5">
         <FormField
-          description="Describe the real situation, not just the feature you want to build."
+          description="Where do people get stuck? Use at least 10 characters."
           error={firstError(errors, "problemStatement")}
           label="Problem being solved"
           name="problemStatement"
@@ -159,31 +161,9 @@ export function StepFields({
             name="problemStatement"
           />
         </FormField>
-        <FormField label="Who experiences it?" name="affectedAudience">
-          <Textarea
-            defaultValue={company?.affected_audience ?? ""}
-            id="affectedAudience"
-            name="affectedAudience"
-          />
-        </FormField>
-        <FormField
-          label="Why does this problem matter?"
-          name="problemImportance"
-        >
-          <Textarea
-            defaultValue={company?.problem_importance ?? ""}
-            id="problemImportance"
-            name="problemImportance"
-          />
-        </FormField>
-        <ListField
-          initialValues={company?.current_alternatives}
-          label="Current alternatives or workarounds"
-          name="currentAlternatives"
-          placeholder="How people handle this today"
-        />
         <FormField
           error={firstError(errors, "startupIdea")}
+          description="Use at least 10 characters."
           label="Startup idea or proposed solution"
           name="startupIdea"
           required
@@ -194,17 +174,45 @@ export function StepFields({
             name="startupIdea"
           />
         </FormField>
-        <FormField
-          description="Optional: the belief or observation that makes this opportunity compelling."
-          label="Core insight or thesis"
-          name="coreInsight"
-        >
-          <Textarea
-            defaultValue={company?.core_insight ?? ""}
-            id="coreInsight"
-            name="coreInsight"
+        <details className="space-y-5">
+          <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium underline underline-offset-4">
+            Audience and alternatives (optional)
+          </summary>
+          <FormField label="Who experiences it?" name="affectedAudience">
+            <Textarea
+              defaultValue={company?.affected_audience ?? ""}
+              id="affectedAudience"
+              name="affectedAudience"
+            />
+          </FormField>
+          <FormField
+            label="Why does this problem matter?"
+            name="problemImportance"
+          >
+            <Textarea
+              defaultValue={company?.problem_importance ?? ""}
+              id="problemImportance"
+              name="problemImportance"
+            />
+          </FormField>
+          <ListField
+            initialValues={company?.current_alternatives}
+            label="Current alternatives or workarounds"
+            name="currentAlternatives"
+            placeholder="How people handle this today"
           />
-        </FormField>
+          <FormField
+            description="What have you seen that makes this worth testing?"
+            label="Core insight or thesis"
+            name="coreInsight"
+          >
+            <Textarea
+              defaultValue={company?.core_insight ?? ""}
+              id="coreInsight"
+              name="coreInsight"
+            />
+          </FormField>
+        </details>
       </div>
     );
 
@@ -212,7 +220,7 @@ export function StepFields({
     return (
       <div className="space-y-5">
         <FormField
-          description="Describe what you intend to offer; it does not need to exist yet."
+          description="Describe what you plan to offer in at least 10 characters."
           error={firstError(errors, "productConcept")}
           label="Product or service concept"
           name="productConcept"
@@ -226,6 +234,7 @@ export function StepFields({
         </FormField>
         <FormField
           error={firstError(errors, "valueProposition")}
+          description="How will this help your customers? Use at least 10 characters."
           label="Key value proposition"
           name="valueProposition"
           required
@@ -236,18 +245,6 @@ export function StepFields({
             name="valueProposition"
           />
         </FormField>
-        <ListField
-          initialValues={company?.core_capabilities}
-          label="Planned core capabilities"
-          name="coreCapabilities"
-          placeholder="A core capability"
-        />
-        <ListField
-          initialValues={company?.differentiators}
-          label="Differentiators"
-          name="differentiators"
-          placeholder="What makes the concept different"
-        />
         <FormField label="Current product status" name="productStatus" required>
           <Select
             defaultValue={company?.product_status ?? "CONCEPT"}
@@ -261,13 +258,33 @@ export function StepFields({
             ))}
           </Select>
         </FormField>
-        <FormField label="Near-term product objective" name="nearTermObjective">
-          <Input
-            defaultValue={company?.near_term_objective ?? ""}
-            id="nearTermObjective"
-            name="nearTermObjective"
+        <details className="space-y-5">
+          <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium underline underline-offset-4">
+            Capabilities and objectives (optional)
+          </summary>
+          <ListField
+            initialValues={company?.core_capabilities}
+            label="Planned core capabilities"
+            name="coreCapabilities"
+            placeholder="A core capability"
           />
-        </FormField>
+          <ListField
+            initialValues={company?.differentiators}
+            label="Differentiators"
+            name="differentiators"
+            placeholder="What makes the concept different"
+          />
+          <FormField
+            label="Near-term product objective"
+            name="nearTermObjective"
+          >
+            <Input
+              defaultValue={company?.near_term_objective ?? ""}
+              id="nearTermObjective"
+              name="nearTermObjective"
+            />
+          </FormField>
+        </details>
       </div>
     );
 
@@ -289,7 +306,7 @@ export function StepFields({
           />
         </FormField>
         <FormField
-          description="Describe the people and context without inventing irrelevant demographics."
+          description="Describe who needs your product and when. Use at least 10 characters."
           error={firstError(errors, "description")}
           label="Audience description"
           name="description"
@@ -301,42 +318,47 @@ export function StepFields({
             name="description"
           />
         </FormField>
-        <ListField
-          initialValues={audience?.characteristics}
-          label="Important characteristics"
-          name="characteristics"
-          placeholder="A relevant characteristic"
-        />
-        <ListField
-          initialValues={audience?.pain_points}
-          label="Pain points"
-          name="painPoints"
-          placeholder="A pain point"
-        />
-        <ListField
-          initialValues={audience?.goals}
-          label="Goals and desires"
-          name="goals"
-          placeholder="A goal"
-        />
-        <ListField
-          initialValues={audience?.motivations}
-          label="Motivations"
-          name="motivations"
-          placeholder="What moves them to act"
-        />
-        <ListField
-          initialValues={audience?.objections}
-          label="Objections and barriers"
-          name="objections"
-          placeholder="A reason they might hesitate"
-        />
-        <ListField
-          initialValues={audience?.attention_channels}
-          label="Where they spend attention"
-          name="attentionChannels"
-          placeholder="Instagram, communities, newsletters…"
-        />
+        <details className="space-y-5">
+          <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium underline underline-offset-4">
+            Audience details (optional)
+          </summary>
+          <ListField
+            initialValues={audience?.characteristics}
+            label="Important characteristics"
+            name="characteristics"
+            placeholder="A relevant characteristic"
+          />
+          <ListField
+            initialValues={audience?.pain_points}
+            label="Pain points"
+            name="painPoints"
+            placeholder="A pain point"
+          />
+          <ListField
+            initialValues={audience?.goals}
+            label="Goals and desires"
+            name="goals"
+            placeholder="A goal"
+          />
+          <ListField
+            initialValues={audience?.motivations}
+            label="Motivations"
+            name="motivations"
+            placeholder="What moves them to act"
+          />
+          <ListField
+            initialValues={audience?.objections}
+            label="Objections and barriers"
+            name="objections"
+            placeholder="A reason they might hesitate"
+          />
+          <ListField
+            initialValues={audience?.attention_channels}
+            label="Where they spend attention"
+            name="attentionChannels"
+            placeholder="Instagram, communities, newsletters…"
+          />
+        </details>
       </div>
     );
   }
@@ -346,27 +368,12 @@ export function StepFields({
     return (
       <div className="space-y-7">
         <section className="space-y-5">
-          <h3 className="border-border border-b pb-2 text-base font-semibold">
+          <h2 className="border-border border-b pb-2 text-base font-semibold">
             Positioning
-          </h3>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <FormField label="Category" name="positioningCategory">
-              <Input
-                defaultValue={company?.positioning_category ?? ""}
-                id="positioningCategory"
-                name="positioningCategory"
-              />
-            </FormField>
-            <FormField label="Alternative or status quo" name="statusQuo">
-              <Input
-                defaultValue={company?.status_quo ?? ""}
-                id="statusQuo"
-                name="statusQuo"
-              />
-            </FormField>
-          </div>
+          </h2>
           <FormField
             error={firstError(errors, "positioningDifference")}
+            description="Use at least 5 characters."
             label="Why are you different?"
             name="positioningDifference"
             required
@@ -377,38 +384,55 @@ export function StepFields({
               name="positioningDifference"
             />
           </FormField>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <FormField label="Desired perception" name="desiredPerception">
-              <Input
-                defaultValue={company?.desired_perception ?? ""}
-                id="desiredPerception"
-                name="desiredPerception"
-              />
-            </FormField>
-            <FormField label="Key promise" name="keyPromise">
-              <Input
-                defaultValue={company?.key_promise ?? ""}
-                id="keyPromise"
-                name="keyPromise"
-              />
-            </FormField>
-          </div>
-          <ListField
-            initialValues={company?.reasons_to_believe}
-            label="Reasons to believe"
-            name="reasonsToBelieve"
-            placeholder="Evidence or reason supporting the promise"
-          />
+          <details className="space-y-5">
+            <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium underline underline-offset-4">
+              Market and positioning details (optional)
+            </summary>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <FormField label="Category" name="positioningCategory">
+                <Input
+                  defaultValue={company?.positioning_category ?? ""}
+                  id="positioningCategory"
+                  name="positioningCategory"
+                />
+              </FormField>
+              <FormField label="Alternative or status quo" name="statusQuo">
+                <Input
+                  defaultValue={company?.status_quo ?? ""}
+                  id="statusQuo"
+                  name="statusQuo"
+                />
+              </FormField>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <FormField label="Desired perception" name="desiredPerception">
+                <Input
+                  defaultValue={company?.desired_perception ?? ""}
+                  id="desiredPerception"
+                  name="desiredPerception"
+                />
+              </FormField>
+              <FormField label="Key promise" name="keyPromise">
+                <Input
+                  defaultValue={company?.key_promise ?? ""}
+                  id="keyPromise"
+                  name="keyPromise"
+                />
+              </FormField>
+            </div>
+            <ListField
+              initialValues={company?.reasons_to_believe}
+              label="Reasons to believe"
+              name="reasonsToBelieve"
+              placeholder="Evidence or reason supporting the promise"
+            />
+          </details>
         </section>
         <section className="space-y-5">
-          <h3 className="border-border border-b pb-2 text-base font-semibold">
+          <h2 className="border-border border-b pb-2 text-base font-semibold">
             Brand direction
-          </h3>
-          <FormField
-            description="Choosing “Not decided yet” is completely valid."
-            label="Brand status"
-            name="brandStatus"
-          >
+          </h2>
+          <FormField required label="Brand status" name="brandStatus">
             <Select
               defaultValue={brand?.status ?? "UNDECIDED"}
               id="brandStatus"
@@ -421,57 +445,62 @@ export function StepFields({
               ))}
             </Select>
           </FormField>
-          <div className="grid gap-5 sm:grid-cols-2">
+          <details className="space-y-5">
+            <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium underline underline-offset-4">
+              Voice and visual style (optional)
+            </summary>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <ListField
+                initialValues={brand?.personality_traits}
+                label="Personality"
+                name="personalityTraits"
+                placeholder="Thoughtful, bold, practical…"
+              />
+              <ListField
+                initialValues={brand?.tone_of_voice}
+                label="Tone of voice"
+                name="toneOfVoice"
+                placeholder="Clear, candid, warm…"
+              />
+              <ListField
+                initialValues={brand?.desired_emotions}
+                label="Desired emotions"
+                name="desiredEmotions"
+                placeholder="How people should feel"
+              />
+              <ListField
+                initialValues={brand?.communication_traits}
+                label="Communication characteristics"
+                name="communicationTraits"
+                placeholder="A communication principle"
+              />
+              <ListField
+                initialValues={brand?.emphasize}
+                label="Words or themes to emphasize"
+                name="emphasize"
+                placeholder="A theme to lean into"
+              />
+              <ListField
+                initialValues={brand?.avoid}
+                label="Words or styles to avoid"
+                name="avoid"
+                placeholder="A style to avoid"
+              />
+            </div>
+            <FormField label="Initial visual direction" name="visualDirection">
+              <Textarea
+                defaultValue={brand?.visual_direction ?? ""}
+                id="visualDirection"
+                name="visualDirection"
+              />
+            </FormField>
             <ListField
-              initialValues={brand?.personality_traits}
-              label="Personality"
-              name="personalityTraits"
-              placeholder="Thoughtful, bold, practical…"
+              initialValues={brand?.primary_colors}
+              label="Primary colors, if known"
+              name="primaryColors"
+              placeholder="Color name or hex value"
             />
-            <ListField
-              initialValues={brand?.tone_of_voice}
-              label="Tone of voice"
-              name="toneOfVoice"
-              placeholder="Clear, candid, warm…"
-            />
-            <ListField
-              initialValues={brand?.desired_emotions}
-              label="Desired emotions"
-              name="desiredEmotions"
-              placeholder="How people should feel"
-            />
-            <ListField
-              initialValues={brand?.communication_traits}
-              label="Communication characteristics"
-              name="communicationTraits"
-              placeholder="A communication principle"
-            />
-            <ListField
-              initialValues={brand?.emphasize}
-              label="Words or themes to emphasize"
-              name="emphasize"
-              placeholder="A theme to lean into"
-            />
-            <ListField
-              initialValues={brand?.avoid}
-              label="Words or styles to avoid"
-              name="avoid"
-              placeholder="A style to avoid"
-            />
-          </div>
-          <FormField label="Initial visual direction" name="visualDirection">
-            <Textarea
-              defaultValue={brand?.visual_direction ?? ""}
-              id="visualDirection"
-              name="visualDirection"
-            />
-          </FormField>
-          <ListField
-            initialValues={brand?.primary_colors}
-            label="Primary colors, if known"
-            name="primaryColors"
-            placeholder="Color name or hex value"
-          />
+          </details>
         </section>
       </div>
     );
@@ -498,68 +527,19 @@ export function StepFields({
             ))}
           </Select>
         </FormField>
-        <fieldset
-          className="space-y-2"
-          aria-describedby={
-            errors?.secondaryObjectives
-              ? "secondary-objectives-error"
-              : undefined
-          }
-        >
-          <legend className="text-sm font-medium">Secondary objectives</legend>
-          {firstError(errors, "secondaryObjectives") ? (
-            <p
-              id="secondary-objectives-error"
-              role="alert"
-              className="text-destructive text-xs"
-            >
-              {firstError(errors, "secondaryObjectives")}
-            </p>
-          ) : null}
-          <div className="grid gap-2 sm:grid-cols-2">
-            {marketingObjectiveValues.map((item) => (
-              <label
-                className="border-border flex min-h-10 items-center gap-2 rounded-md border px-3 text-sm"
-                key={item}
-              >
-                <input
-                  defaultChecked={
-                    draft
-                      ? !!draft.secondaryObjectives?.includes(item)
-                      : marketing?.secondary_objectives.includes(item)
-                  }
-                  name="secondaryObjectives"
-                  aria-invalid={!!errors?.secondaryObjectives || undefined}
-                  type="checkbox"
-                  value={item}
-                />
-                {labelize(item)}
-              </label>
-            ))}
-          </div>
-        </fieldset>
         <ListField
-          description="Instagram is supported, but choose the channels that fit your audience."
+          required
+          description="Add at least one channel where you plan to reach people."
           initialValues={marketing?.primary_channels}
           label="Primary channels"
           name="primaryChannels"
           placeholder="Instagram, LinkedIn, events…"
         />
-        <ListField
-          initialValues={marketing?.content_focus}
-          label="Content focus"
-          name="contentFocus"
-          placeholder="Founder journey, education, product thinking…"
-        />
-        <FormField label="Desired audience action" name="desiredAudienceAction">
-          <Input
-            defaultValue={marketing?.desired_audience_action ?? ""}
-            id="desiredAudienceAction"
-            name="desiredAudienceAction"
-            placeholder="Follow, join a waitlist, reply…"
-          />
-        </FormField>
-        <FormField label="Current marketing stage" name="marketingStage">
+        <FormField
+          required
+          label="Current marketing stage"
+          name="marketingStage"
+        >
           <Select
             defaultValue={marketing?.stage ?? "NOT_STARTED"}
             id="marketingStage"
@@ -572,13 +552,77 @@ export function StepFields({
             ))}
           </Select>
         </FormField>
-        <FormField label="Notes or constraints" name="notes">
-          <Textarea
-            defaultValue={marketing?.notes ?? ""}
-            id="notes"
-            name="notes"
+        <details className="space-y-5">
+          <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium underline underline-offset-4">
+            Secondary objectives and content (optional)
+          </summary>
+          <fieldset
+            className="space-y-2"
+            aria-describedby={
+              errors?.secondaryObjectives
+                ? "secondary-objectives-error"
+                : undefined
+            }
+          >
+            <legend className="text-sm font-medium">
+              Secondary objectives
+            </legend>
+            {firstError(errors, "secondaryObjectives") ? (
+              <p
+                id="secondary-objectives-error"
+                role="alert"
+                className="text-destructive text-xs"
+              >
+                {firstError(errors, "secondaryObjectives")}
+              </p>
+            ) : null}
+            <div className="grid gap-2 sm:grid-cols-2">
+              {marketingObjectiveValues.map((item) => (
+                <label
+                  className="border-border flex min-h-10 items-center gap-2 rounded-md border px-3 text-sm"
+                  key={item}
+                >
+                  <input
+                    defaultChecked={
+                      draft
+                        ? !!draft.secondaryObjectives?.includes(item)
+                        : marketing?.secondary_objectives.includes(item)
+                    }
+                    name="secondaryObjectives"
+                    aria-invalid={!!errors?.secondaryObjectives || undefined}
+                    type="checkbox"
+                    value={item}
+                  />
+                  {labelize(item)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <ListField
+            initialValues={marketing?.content_focus}
+            label="Content focus"
+            name="contentFocus"
+            placeholder="Founder journey, education, product thinking…"
           />
-        </FormField>
+          <FormField
+            label="Desired audience action"
+            name="desiredAudienceAction"
+          >
+            <Input
+              defaultValue={marketing?.desired_audience_action ?? ""}
+              id="desiredAudienceAction"
+              name="desiredAudienceAction"
+              placeholder="Follow, join a waitlist, reply…"
+            />
+          </FormField>
+          <FormField label="Notes or constraints" name="notes">
+            <Textarea
+              defaultValue={marketing?.notes ?? ""}
+              id="notes"
+              name="notes"
+            />
+          </FormField>
+        </details>
       </div>
     );
   }

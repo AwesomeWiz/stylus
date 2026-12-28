@@ -105,10 +105,10 @@ export function GrowthWorkspace({
       >
         <p className="text-muted-foreground max-w-[65ch] text-sm">
           {kind === "hypothesis"
-            ? "Testable beliefs grounded in evidence. A citation gives context, not proof."
+            ? "Describe what you expect to happen and link the evidence behind it."
             : kind === "experiment"
-              ? "Deliberate tests with clear criteria, canonical execution and reviewed results."
-              : "Accepted conclusions from completed experiments. Company Memory requires a separate confirmation."}
+              ? "Test a hypothesis, link the work and compare the outcome with your success criteria."
+              : "These conclusions come from completed experiments. Adding one to Company Memory requires separate approval."}
         </p>
         {canEdit && kind !== "learning" ? (
           <Button onClick={() => open("create")}>New {kind}</Button>
@@ -233,15 +233,44 @@ export function GrowthWorkspace({
               <p className="font-medium">
                 {list.query || list.status
                   ? "No matching records"
-                  : `No ${labels[kind].toLowerCase()} yet`}
+                  : list.after
+                    ? "No more records"
+                    : list.archived
+                      ? "No archived records"
+                      : `No ${labels[kind].toLowerCase()} yet`}
               </p>
-              <p className="text-muted-foreground text-sm">
-                {kind === "learning"
-                  ? "Complete an experiment and record a reviewed conclusion when one is justified."
-                  : canEdit
-                    ? "Start from evidence or create a focused testable belief."
-                    : "Your team’s shared records will appear here. Your role is read-only."}
-              </p>
+              {list.query || list.status || list.after ? (
+                <Link
+                  className="inline-flex min-h-11 items-center text-sm underline"
+                  href={
+                    path({
+                      query: undefined,
+                      status: undefined,
+                      after: undefined,
+                    }) as Route
+                  }
+                >
+                  {list.query || list.status
+                    ? "Clear filters"
+                    : "Back to first page"}
+                </Link>
+              ) : null}
+              {!canEdit ? (
+                <p className="text-muted-foreground text-sm">
+                  Your role is read-only.
+                </p>
+              ) : !list.query &&
+                !list.status &&
+                !list.after &&
+                !list.archived ? (
+                <p className="text-muted-foreground text-sm">
+                  {kind === "experiment"
+                    ? "Choose a hypothesis and describe how you’ll test it."
+                    : kind === "learning"
+                      ? "Review a completed experiment to record what you learned."
+                      : "Start with a customer observation or write a prediction you can test."}
+                </p>
+              ) : null}
             </div>
           ) : null}
           {list.hasMore ? (
@@ -315,7 +344,7 @@ export function GrowthWorkspace({
             ? "Review and confirm durable company knowledge."
             : modal === "evaluate"
               ? "Record the actual result and a bounded conclusion."
-              : "Explicit shared working data. No AI or automatic Company Memory update."
+              : "Your team can see this record. It stays separate from Company Memory."
         }
       >
         <div className="p-5 sm:p-6">

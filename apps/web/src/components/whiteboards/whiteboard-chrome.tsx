@@ -51,6 +51,7 @@ export function WhiteboardHeader({
     <header className="bg-background z-30 flex min-h-12 flex-wrap items-center gap-1 border-b px-2 sm:gap-2 sm:px-3">
       {navigation}
       <Link
+        prefetch={false}
         aria-label="Back to Boards"
         onClick={(event) => {
           if (
@@ -69,7 +70,7 @@ export function WhiteboardHeader({
       </Link>
       {renaming && canMutate ? (
         <form
-          className="min-w-0 flex-1"
+          className="min-w-36 flex-1"
           onSubmit={(event) => {
             event.preventDefault();
             event.currentTarget.querySelector("input")?.blur();
@@ -87,7 +88,7 @@ export function WhiteboardHeader({
           />
         </form>
       ) : (
-        <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">
+        <h1 className="min-w-36 flex-1 truncate text-sm font-semibold">
           <button
             className="min-h-10 max-w-full truncate rounded px-1 text-left disabled:cursor-default"
             disabled={!canMutate}

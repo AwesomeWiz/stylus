@@ -45,6 +45,10 @@ describe("competitor Reel upload UX", () => {
         transcripts={[]}
       />,
     );
+    expect(screen.getByLabelText("Reel video (MP4)")).toHaveAttribute(
+      "type",
+      "file",
+    );
     const file = new File(["video"], "sample.mp4", { type: "video/mp4" });
     fireEvent.change(container.querySelector('input[type="file"]')!, {
       target: { files: [file] },

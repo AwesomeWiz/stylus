@@ -8,7 +8,10 @@ import type { Route } from "next";
 
 import { serverEnv } from "@/lib/env/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { getCurrentOrganizationContext } from "@/modules/organizations/server/context";
+import {
+  getCurrentOrganizationContext,
+  requireOrganizationMembership,
+} from "@/modules/organizations/server/context";
 
 import {
   initialTeamActionState,
@@ -171,11 +174,25 @@ export async function acceptInvitationAction(formData: FormData) {
     p_token: token.data,
   });
   if (error || !data) redirect(`/invite/${token.data}?error=invalid` as Route);
-  (await cookies()).set("stylus_organization_id", data, {
+  await selectOrganization(data);
+}
+export async function switchOrganizationAction(form: FormData) {
+  const id = form.get("organizationId");
+  if (typeof id !== "string") redirect("/settings?switchFailed=1");
+  let context;
+  try {
+    context = await requireOrganizationMembership(id);
+  } catch {
+    redirect("/settings?switchFailed=1");
+  }
+  await selectOrganization(context.organization.id);
+}
+async function selectOrganization(id: string) {
+  (await cookies()).set("stylus_organization_id", id, {
     httpOnly: true,
     sameSite: "lax",
     secure: serverEnv.NODE_ENV === "production",
   });
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect("/home");
 }

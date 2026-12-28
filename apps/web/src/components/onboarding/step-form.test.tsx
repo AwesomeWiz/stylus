@@ -57,6 +57,69 @@ afterEach(() => {
   vi.useRealTimers();
 });
 describe("onboarding form validation and resume", () => {
+  it("starts with the organization name and respects an intentionally cleared draft", () => {
+    const { rerender } = render(
+      <OnboardingStepForm {...props} organizationName="Northstar" />,
+    );
+    expect(screen.getByLabelText(/Company or startup name/)).toHaveValue(
+      "Northstar",
+    );
+    rerender(
+      <OnboardingStepForm
+        key="resume"
+        {...props}
+        organizationName="Northstar"
+        draft={{
+          ...props.draft,
+          updated_at: new Date().toISOString(),
+          fields: { companyName: [""] },
+        }}
+      />,
+    );
+    expect(screen.getByLabelText(/Company or startup name/)).toHaveValue("");
+  });
+  it("keeps required channels visible and optional choices in the form when collapsed", () => {
+    render(<OnboardingStepForm {...props} step="marketing" />);
+    const channel = screen.getByLabelText("Primary channels item 1");
+    expect(channel).toHaveAttribute("aria-required", "true");
+    expect(channel.closest("details")).toBeNull();
+    const box = screen.getAllByRole("checkbox", {
+      hidden: true,
+    })[0] as HTMLInputElement;
+    const details = box.closest("details")!;
+    expect(details.open).toBe(false);
+    details.open = true;
+    fireEvent.click(box);
+    details.open = false;
+    expect(new FormData(box.form!).getAll("secondaryObjectives")).toContain(
+      box.value,
+    );
+  });
+  it("reveals and focuses a collapsed optional field that fails validation", () => {
+    vi.useFakeTimers();
+    render(
+      <OnboardingStepForm
+        {...props}
+        step="problem"
+        draft={{
+          ...props.draft,
+          updated_at: "2026-11-10T12:00:00Z",
+          fields: {
+            problemStatement: ["People lose their notes"],
+            startupIdea: ["Keep notes with tasks"],
+            affectedAudience: ["a".repeat(1201)],
+          },
+        }}
+      />,
+    );
+    const field = screen.getByLabelText("Who experiences it?");
+    const group = field.closest("details")!;
+    expect(group.open).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(group.open).toBe(true);
+    expect(field).toHaveFocus();
+    expect(m.commit).not.toHaveBeenCalled();
+  });
   it("validates inline and focuses the actual labeled field before canonical or draft commit", () => {
     vi.useFakeTimers();
     render(<OnboardingStepForm {...props} />);

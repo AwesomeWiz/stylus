@@ -3,13 +3,12 @@ import type { OrganizationRole } from "@/lib/supabase/database.types";
 import { canManageOrganization } from "../organizations/authorization";
 import { getOnboardingPath } from "./steps";
 
-export function getWorkspaceRouteDecision(input: {
+export function getProfileResumePath(input: {
   completedAt: string | null;
   currentStep: number;
   role: OrganizationRole;
 }) {
-  if (input.completedAt) return null;
-  if (!canManageOrganization(input.role)) return "/onboarding/company";
+  if (input.completedAt || !canManageOrganization(input.role)) return null;
   return getOnboardingPath(input.currentStep);
 }
 

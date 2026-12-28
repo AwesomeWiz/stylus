@@ -2,6 +2,52 @@
 
 # Current
 
+## TASK-010 dependency remediation
+
+Updated the two pinned research parsers and the affected transitive packages
+without overrides. Live full and production-only npm audits after npm ci
+reported zero findings. The [dependency report](docs/TASK-010-DEPENDENCIES.md)
+records the advisory paths and verification. Hosted preview remains a release gate.
+
+## TASK-010D release readiness, 27 December 2026
+
+The [release assessment](docs/TASK-010-RELEASE.md) records deployment parity,
+authorization review, regression evidence and rollback steps. Candidate awaits
+approved preview and exact-commit CI. No runtime, migration or hosted
+configuration changes in 010D. Keep the instance-local task cap unset on hosted
+deployments pending evidence. Hosted service checks, large tenant search and
+sustained tail latency remain open.
+
+## TASK-010C performance verification, 27 December 2026
+
+Local verification passed on codex/task-010-usability. The [performance report](docs/PERFORMANCE.md)
+separates Auth connection pooling from the application changes. Warm Working
+Notes readiness measured 895 ms before pooling, 344 ms with pooling alone and
+345 ms after the patch. A 24-read batch went from 210 to 162 Auth and REST
+requests. The application keeps proxy and server validation, joins the current
+membership with its organization and scopes task GET reuse to one request.
+Per-organization concurrent task read limits are optional and per instance.
+
+Passed 1,646 automated tests, 1,138 database assertions, the upgrade check,
+33 browser cases, production build, lint, type checking and formatting.
+Remaining work includes hosted service verification, larger tenant search plans
+and sustained tail latency under load. No hosted setting, schema or deployment
+changed. Local QA services were stopped.
+
+## Product usability review, 27 December 2026
+
+TASK-010 remains partially verified on codex/task-010-usability.
+See [audit](docs/UX_AUDIT.md), [onboarding](docs/ONBOARDING_UX.md)
+and [verification](docs/UX_VERIFICATION.md). The server admits active organization
+members independently of company profile completion. Setup is resumable.
+Working Notes is in primary navigation. Settings supports membership switching.
+Local fictional accounts exercised signup, owner, returning, invited member,
+viewer and multiple memberships. Database isolation and upgrade checks passed.
+All 1,642 tests and 33 browser cases passed. The signed-in cases also passed
+at the default timeout. Lint, types, formatting and the production build passed.
+Open issues include variable route latency and verification of hosted-only
+services, email delivery, signed media and Realtime. No deployment or new migration.
+
 ## Public landing release route contract
 
 Track the exact page and workspace inventories and the public/private session

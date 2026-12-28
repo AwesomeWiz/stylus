@@ -4,24 +4,13 @@ interface PageHeaderProps {
   title: string;
   description?: string;
   action?: ReactNode;
-  eyebrow?: string;
 }
 
-export function PageHeader({
-  title,
-  description,
-  action,
-  eyebrow = "Workspace",
-}: PageHeaderProps) {
+export function PageHeader({ title, description, action }: PageHeaderProps) {
   return (
     <header className="flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <p className="text-primary mb-1.5 text-xs font-semibold tracking-[0.12em] uppercase">
-          {eyebrow}
-        </p>
-        <h1 className="text-3xl font-semibold tracking-[-0.025em] sm:text-[2rem]">
-          {title}
-        </h1>
+      <div className="min-w-0 [overflow-wrap:anywhere]">
+        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         {description ? (
           <p className="text-muted-foreground mt-2 max-w-2xl text-[15px] leading-6">
             {description}

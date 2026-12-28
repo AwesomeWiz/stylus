@@ -1,7 +1,7 @@
 "use client";
 import { Archive, Pencil, Plus } from "lucide-react";
 import type { Route } from "next";
-import Link from "next/link";
+import { NavigationLink } from "@/components/layout/navigation-link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
@@ -138,24 +138,24 @@ export function BoardList({
               className="bg-card hover:border-primary-border overflow-hidden rounded-lg border transition-colors"
               key={board.id}
             >
-              <Link
+              <NavigationLink
                 href={`/whiteboards/${board.id}` as Route}
-                aria-label={`Open ${board.title}`}
+                label={`Open ${board.title}`}
               >
                 <BoardPreview
                   key={`${board.id}:${board.updated_at}`}
                   boardId={board.id}
                   organizationId={board.organization_id}
                 />
-              </Link>
+              </NavigationLink>
               <div className="flex items-start gap-2 p-4">
                 <div className="min-w-0 flex-1">
-                  <Link
+                  <NavigationLink
                     className="text-sm font-medium break-words hover:underline"
                     href={`/whiteboards/${board.id}` as Route}
                   >
                     {board.title}
-                  </Link>
+                  </NavigationLink>
                   <p className="text-muted-foreground mt-1 text-xs">
                     {boardTemplate(board.template_key)?.name ?? "Board"} ·
                     Owner: {person(board.created_by)}

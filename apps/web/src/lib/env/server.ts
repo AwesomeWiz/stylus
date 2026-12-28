@@ -35,6 +35,10 @@ const serverEnvironmentSchema = z.object({
       .optional(),
   ),
   CRON_SECRET: optionalString,
+  STYLUS_TASK_READ_CONCURRENCY: z.preprocess(
+    (v) => (v === "" ? undefined : v),
+    z.coerce.number().int().positive().optional(),
+  ),
   NODE_ENV: z.enum(["development", "test", "production"]),
   STYLUS_AI_OLLAMA_BASE_URL: optionalUrl,
   STYLUS_AI_OLLAMA_MODEL: optionalString,
@@ -56,6 +60,7 @@ export const serverEnv = {
   ...parseServerEnvironment({
     STYLUS_SOURCE_URL: process.env.STYLUS_SOURCE_URL,
     CRON_SECRET: process.env.CRON_SECRET,
+    STYLUS_TASK_READ_CONCURRENCY: process.env.STYLUS_TASK_READ_CONCURRENCY,
     NODE_ENV: process.env.NODE_ENV,
     STYLUS_AI_OLLAMA_BASE_URL: process.env.STYLUS_AI_OLLAMA_BASE_URL,
     STYLUS_AI_OLLAMA_MODEL: process.env.STYLUS_AI_OLLAMA_MODEL,

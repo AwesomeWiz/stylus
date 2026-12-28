@@ -1,11 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({
+  limit: undefined as number | undefined,
   user: vi.fn(),
   context: vi.fn(),
   detail: vi.fn(),
   comments: vi.fn(),
   execution: vi.fn(),
   provenance: vi.fn(),
+}));
+vi.mock("@/lib/env/server", () => ({
+  serverEnv: {
+    get STYLUS_TASK_READ_CONCURRENCY() {
+      return m.limit;
+    },
+  },
 }));
 vi.mock("@/modules/auth/server/session", () => ({
   getAuthenticatedUser: m.user,
@@ -33,6 +41,7 @@ function request(query = `kind=detail&organizationId=${org}`) {
   );
 }
 beforeEach(() => {
+  m.limit = undefined;
   vi.resetAllMocks();
   m.user.mockResolvedValue({ id: "actor" });
   m.context.mockResolvedValue({
@@ -46,6 +55,28 @@ beforeEach(() => {
   });
 });
 describe("independent task reads", () => {
+  it("isolates optional in-flight limits and releases them after failure", async () => {
+    m.limit = 1;
+    const started = Promise.withResolvers<void>();
+    const pending = Promise.withResolvers<never>();
+    m.detail.mockImplementationOnce(() => {
+      started.resolve();
+      return pending.promise;
+    });
+    const first = request();
+    await started.promise;
+    const limited = await request();
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get("Retry-After")).toBe("1");
+    const other = crypto.randomUUID();
+    m.context.mockResolvedValueOnce({ organization: { id: other } });
+    expect((await request("kind=detail&organizationId=" + other)).status).toBe(
+      200,
+    );
+    pending.reject(Error("read failed"));
+    expect((await first).status).toBe(503);
+    expect((await request()).status).toBe(200);
+  });
   it("reauthorizes a VIEWER read and forbids shared caching", async () => {
     const result = await request();
     expect(result.headers.get("Cache-Control")).toBe("private, no-store");

@@ -1525,7 +1525,15 @@ export type Database = {
           role?: OrganizationRole;
           removed_at?: string | null;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "memberships_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       marketing_competitors: {
         Row: MarketingCompetitorRow;

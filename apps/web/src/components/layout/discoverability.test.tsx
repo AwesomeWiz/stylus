@@ -6,13 +6,13 @@ import type { OrganizationContext } from "@/modules/organizations/server/context
 import { SettingsNavigation } from "./settings-navigation";
 import { MarketingPage } from "@/components/marketing/marketing-page";
 import { AppsManagement } from "@/components/plugins/apps-management";
-import { builtInPluginRegistry } from "@/plugins";
+import { builtInPluginRegistry, getApplicationNavigation } from "@/plugins";
 vi.mock("@/modules/plugins/actions", () => ({
   setPluginEnabledAction: vi.fn(),
 }));
 
 describe("relocated route discoverability", () => {
-  it("keeps every relocated platform destination available from Settings", () => {
+  it("keeps administration in Settings and Working Notes in the workspace", () => {
     render(<SettingsNavigation />);
     const nav = screen.getByRole("navigation", {
       name: "Settings destinations",
@@ -25,13 +25,15 @@ describe("relocated route discoverability", () => {
       "/company/profile",
       "/team",
       "/memory",
-      "/notes",
       "/ai",
       "/settings/integrations",
       "/apps",
       "/workers",
       "/jobs",
     ]);
+    expect(getApplicationNavigation([])[0]?.items).toContainEqual(
+      expect.objectContaining({ label: "Working Notes", href: "/notes" }),
+    );
   });
   it("exposes the six growth workflow sections and preserves Create destinations", () => {
     render(

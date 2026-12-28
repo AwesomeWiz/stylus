@@ -86,7 +86,7 @@ export function MarketingPage({
       <PageHeader description={description} title={title} />
       <nav
         aria-label="Marketing sections"
-        className="mb-3 flex gap-1 overflow-x-auto border-b py-3"
+        className="mb-3 flex flex-wrap gap-1 border-b py-3"
       >
         {primary.map(([label, href]) => (
           <NavigationLink

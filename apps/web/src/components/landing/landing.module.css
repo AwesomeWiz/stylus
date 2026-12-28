@@ -620,9 +620,6 @@
   align-items: end;
   gap: 0 3rem;
 }
-.featureCopy .kicker {
-  grid-column: 1/-1;
-}
 .feature figure {
   margin-top: 1.6rem;
 }

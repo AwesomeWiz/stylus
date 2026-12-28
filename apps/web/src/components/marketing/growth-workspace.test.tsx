@@ -69,6 +69,10 @@ describe("growth workspace navigation and read-only behavior", () => {
         members={[]}
       />,
     );
+    expect(screen.getByRole("link", { name: "Clear filters" })).toHaveAttribute(
+      "href",
+      "/apps/marketing/experiments?archived=true",
+    );
     expect(screen.getByRole("link", { name: "All" })).toHaveAttribute(
       "href",
       "/apps/marketing/experiments?query=setup&archived=true",

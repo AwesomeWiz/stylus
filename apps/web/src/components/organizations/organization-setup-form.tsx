@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 
 import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -14,8 +14,16 @@ export function OrganizationSetupForm() {
   );
   const error = state.fieldErrors?.name?.[0];
 
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state.status === "error")
+      form.current
+        ?.querySelector<HTMLElement>('[aria-invalid="true"]')
+        ?.focus();
+  }, [state]);
+  const [name, setName] = useState("");
   return (
-    <form action={action} className="space-y-5" noValidate>
+    <form ref={form} action={action} className="space-y-5" noValidate>
       <div>
         <label className="mb-1.5 block text-sm font-medium" htmlFor="name">
           Organization name
@@ -26,11 +34,17 @@ export function OrganizationSetupForm() {
           autoComplete="organization"
           id="name"
           name="name"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
           placeholder="Acme"
           required
         />
         {error ? (
-          <p className="text-destructive mt-1.5 text-xs" id="name-error">
+          <p
+            className="text-destructive mt-1.5 text-xs"
+            role="alert"
+            id="name-error"
+          >
             {error}
           </p>
         ) : (

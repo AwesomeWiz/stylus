@@ -93,7 +93,7 @@ describe("bounded route metadata", () => {
       "(workspace)/whiteboards": "Boards",
       "(workspace)/apps/marketing": "Marketing",
       "(workspace)/settings": "Settings",
-      "(workspace)/notes": "Notes",
+      "(workspace)/notes": "Working Notes",
       login: "Sign in",
       signup: "Create account",
       "onboarding/[step]": "Company setup",

@@ -1,3 +1,6 @@
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { switchOrganizationAction } from "@/modules/organizations/team-actions";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { getWorkspaceContext } from "@/modules/onboarding/server/workspace";
 import { ArrowRight, Building2, UserRound, Users } from "lucide-react";
 import Link from "next/link";
@@ -7,17 +10,60 @@ import { PageHeader } from "@/components/ui/page-header";
 import { SettingsNavigation } from "@/components/layout/settings-navigation";
 import { serverEnv } from "@/lib/env/server";
 
-export default async function SettingsPage() {
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ switchFailed?: string }>;
+}) {
   const context = await getWorkspaceContext();
+  const supabase = await createServerSupabaseClient();
+  // The organizations SELECT policy restricts this list to active memberships.
+  const { data: others, error } = await supabase
+    .from("organizations")
+    .select("id,name")
+    .neq("id", context.organization.id)
+    .order("name");
+  const failed = (await searchParams).switchFailed === "1";
 
   return (
     <>
-      <PageHeader
-        description="Manage your personal appearance and organization controls."
-        title="Settings"
-      />
+      <PageHeader title="Settings" />
       <SettingsNavigation />
-      <div className="mt-8 max-w-4xl space-y-10">
+      {failed ? (
+        <p className="text-destructive mt-4 text-sm" role="alert">
+          Could not switch organizations. Check your membership and try again.
+        </p>
+      ) : null}
+      {error ? (
+        <p className="mt-4 text-sm" role="alert">
+          Other organizations couldn’t load. Refresh to try again.
+        </p>
+      ) : others?.length ? (
+        <section className="mt-6 max-w-xl">
+          <h2 className="font-semibold">Switch organization</h2>
+          <p className="text-muted-foreground my-2 text-sm [overflow-wrap:anywhere]">
+            Current organization · {context.organization.name}
+          </p>
+          {others.map((org) => (
+            <form
+              key={org.id}
+              action={switchOrganizationAction}
+              className="flex items-center justify-between gap-4 border-t py-2 text-sm"
+            >
+              <span className="min-w-0 [overflow-wrap:anywhere]">
+                {org.name}
+              </span>
+              <input type="hidden" name="organizationId" value={org.id} />
+              <div>
+                <SubmitButton pendingLabel="Switching">
+                  Switch<span className="sr-only"> to {org.name}</span>
+                </SubmitButton>
+              </div>
+            </form>
+          ))}
+        </section>
+      ) : null}
+      <div className="mt-8 max-w-4xl space-y-10 [overflow-wrap:anywhere]">
         <section className="border-pastel-lilac-border bg-pastel-lilac rounded-xl border p-5 sm:p-6">
           <ThemeSelector />
         </section>

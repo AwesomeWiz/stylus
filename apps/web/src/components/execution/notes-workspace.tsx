@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import Form from "next/form";
+import { useTransition } from "react";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -27,6 +27,7 @@ export function NotesWorkspace({
   selectedId?: string;
   canEdit: boolean;
 }) {
+  const [searching, startSearch] = useTransition();
   const router = useRouter(),
     [modal, setModal] = useState<"new" | "edit" | "memory" | null>(null),
     [picker, setPicker] = useState<"task" | "milestone" | null>(null),
@@ -95,48 +96,76 @@ export function NotesWorkspace({
         <div>
           <h1 className="text-2xl font-semibold">Working Notes</h1>
           <p className="text-muted-foreground mt-1 max-w-[72ch] text-sm">
-            Plans, decisions in progress and team reference. Separate from
-            durable Company Memory.
+            Share notes with your team and link them to tasks or milestones.
+            Adding a note to Company Memory requires review.
           </p>
         </div>
         {canEdit ? (
           <Button id="new-working-note" onClick={() => open("new")}>
-            New Note
+            New note
           </Button>
         ) : null}
       </header>
-      <nav className="flex flex-wrap gap-5 text-sm">
-        <Link className="inline-block min-h-11 py-2 underline" href="/settings">
-          Settings / Knowledge
-        </Link>
-        <Link className="inline-block min-h-11 py-2 underline" href="/memory">
-          Company Knowledge / Memory
+      <nav aria-label="Note views" className="flex flex-wrap gap-5 text-sm">
+        <Link
+          prefetch={false}
+          className="inline-block min-h-11 py-2 underline"
+          href="/memory"
+        >
+          Company Memory
         </Link>
         <Link
+          prefetch={false}
           className="inline-block min-h-11 py-2 underline"
           href={page.archived ? "/notes" : "/notes?archived=true"}
         >
           {page.archived ? "Active Notes" : "Archived Notes"}
         </Link>
       </nav>
-      <Form action="/notes" role="search" className="flex flex-wrap gap-2">
+      <form
+        action="/notes"
+        method="get"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const params = new URLSearchParams();
+          const query = String(
+            new FormData(event.currentTarget).get("query") ?? "",
+          ).trim();
+          if (query) params.set("query", query);
+          if (page.archived) params.set("archived", "true");
+          startSearch(() =>
+            router.push(
+              ("/notes" + (params.size ? "?" + params : "")) as Route,
+            ),
+          );
+        }}
+        role="search"
+        className="flex flex-wrap gap-2"
+      >
         {page.archived ? (
           <input type="hidden" name="archived" value="true" />
         ) : null}
         <label className="min-w-0 flex-1 text-sm">
-          Search Note titles
+          Search note titles
           <input
             className="bg-background mt-1 min-h-11 w-full rounded-md border px-3"
             name="query"
             type="search"
+            key={page.query}
             defaultValue={page.query}
             maxLength={100}
           />
         </label>
-        <Button variant="secondary" type="submit" className="self-end">
-          Search
+        <Button
+          variant="secondary"
+          type="submit"
+          disabled={searching}
+          className="self-end"
+          aria-live="polite"
+        >
+          {searching ? "Searching…" : "Search"}
         </Button>
-      </Form>
+      </form>
       <div
         className={
           selectedId
@@ -170,15 +199,36 @@ export function NotesWorkspace({
           </ul>
           {!page.rows.length ? (
             <p className="text-muted-foreground py-5 text-sm">
-              {page.query
-                ? "No matching Note titles."
-                : canEdit
-                  ? "Capture a working plan or decision with New Note."
-                  : "No Notes to review."}
+              {page.query ? (
+                <>
+                  No matching note titles.{" "}
+                  <Link
+                    prefetch={false}
+                    className="underline"
+                    href={page.archived ? "/notes?archived=true" : "/notes"}
+                  >
+                    Clear search
+                  </Link>
+                </>
+              ) : page.before ? (
+                <Link
+                  className="underline"
+                  href={page.archived ? "/notes?archived=true" : "/notes"}
+                >
+                  Back to first page
+                </Link>
+              ) : page.archived ? (
+                "No archived notes."
+              ) : canEdit ? (
+                "Create a note to share a plan or customer observation."
+              ) : (
+                "Your team hasn’t shared any notes yet."
+              )}
             </p>
           ) : null}
           {page.more ? (
             <Link
+              prefetch={false}
               className="inline-block min-h-11 py-2 text-sm underline"
               href={href({ before: page.cursor })}
             >
@@ -189,6 +239,7 @@ export function NotesWorkspace({
         {selectedId ? (
           <article className="min-w-0 space-y-4 rounded-md border p-4 sm:p-5">
             <Link
+              prefetch={false}
               className="inline-block min-h-11 py-2 text-sm underline"
               href={href()}
             >
@@ -292,6 +343,7 @@ export function NotesWorkspace({
                   <h3 className="text-sm font-semibold">Company Memory</h3>
                   {selected.memory ? (
                     <Link
+                      prefetch={false}
                       href={`/memory?memory=${selected.memory.id}`}
                       className="inline-block min-h-11 py-2 text-sm underline"
                     >
@@ -336,8 +388,8 @@ export function NotesWorkspace({
         }
         description={
           modal === "memory"
-            ? "An explicit, reviewed promotion to durable Company Knowledge."
-            : "A lightweight team document with plain-text Markdown."
+            ? "Review what your team will add to Company Memory."
+            : "Everyone in this organization can read this note."
         }
         className="[&_button]:min-h-11 [&_button]:min-w-11"
         onOpenChange={(v) => {

@@ -2,6 +2,7 @@
 import { Select } from "@/components/ui/select";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
+import { NavigationLink } from "@/components/layout/navigation-link";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -86,8 +87,8 @@ export function TaskToolbar({
         ? milestonesActive
         : !milestonesActive && filters.view === view;
     return (
-      <Link
-        aria-current={active ? "page" : undefined}
+      <NavigationLink
+        current={active}
         className={cn(
           "text-muted-foreground hover:text-foreground inline-flex min-h-10 shrink-0 items-center border-b-2 border-transparent px-2 text-sm font-medium no-underline",
           active && "border-primary text-foreground",
@@ -100,7 +101,7 @@ export function TaskToolbar({
         key={view}
       >
         {label}
-      </Link>
+      </NavigationLink>
     );
   }
   const chips = [
@@ -182,6 +183,7 @@ export function TaskToolbar({
         <div aria-label="Active filters" className="mb-4 flex flex-wrap gap-2">
           {chips.map((chip) => (
             <Link
+              prefetch={false}
               aria-label={`Remove ${chip.label} filter`}
               className="bg-muted inline-flex min-h-10 max-w-full items-center gap-2 rounded-md px-3 text-xs"
               href={taskHref(query, { [chip.key]: null }) as Route}

@@ -158,11 +158,15 @@ The workspace layout resolves current identity/membership, then reads initial
 notification and plugin state in parallel. The server registry projects plain
 navigation icon IDs into client chrome; provider/job/plugin implementation code
 does not enter that client boundary. Pages retain their own request-scoped
-context and direct plugin/setup guards. Marketing and Workers retain their
-existing incomplete-onboarding access; Core gates use the narrow progress query.
+context and direct plugin guards. Core entry requires active membership and a
+visible organization. Only profile editing and published company context depend
+on setup progress. Working Notes is a primary Core destination at `/notes`.
 
 `getCurrentOrganizationContext` validates the selected authenticated membership
-row directly rather than reselecting it before loading organization metadata.
+and its RLS-visible organization in a single PostgREST read. An absent or mismatched
+embedded organization fails closed. The read-only task GET also shares the
+verified identity and current context in one AsyncLocalStorage scope. Its optional
+per-organization concurrency limit is per server instance. See [performance](PERFORMANCE.md).
 `getOrganizationContextForRead` reuses that verified result inside the same React
 request for full Company/onboarding composition. Explicit
 `requireOrganizationMembership` is uncached; mutation requests resolve identity
@@ -232,10 +236,12 @@ do not create AI memory, embeddings or knowledge-retrieval records.
 
 # Company Onboarding Flow
 
-The protected workspace resolves organization setup before company onboarding.
-Incomplete organizations resume from persisted `onboarding_progress`; completed
-organizations enter the workspace without repeating onboarding. The same
-structured records remain editable from Company Profile after completion.
+Organization creation and invitation acceptance lead to `/home`. Managers can
+resume optional setup from Company Profile using persisted `onboarding_progress`.
+Other members can work within their roles while setup is unfinished. Settings
+lists RLS-visible alternatives. Switching verifies the target membership before
+setting the organization cookie and invalidating the layout. Completed profiles
+retain their existing edit path.
 
 Each successful step write is followed by one awaited, idempotent database
 operation that records the absolute completed step. Navigation occurs only after

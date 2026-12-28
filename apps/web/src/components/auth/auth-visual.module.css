@@ -79,14 +79,7 @@
   box-shadow: 0 12px 40px rgb(var(--auth-shadow) / 0.12);
   pointer-events: none;
 }
-.eyebrow {
-  color: var(--muted-foreground);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.5;
-}
 .headline {
-  margin-top: 22px;
   font-size: clamp(30px, 3.5vw, 52px);
   font-weight: 550;
   letter-spacing: -0.045em;

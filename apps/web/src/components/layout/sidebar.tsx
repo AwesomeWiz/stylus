@@ -141,6 +141,7 @@ export function Sidebar({
               </p>
             </div>
             <Link
+              prefetch={false}
               href="/settings"
               onNavigate={onNavigate}
               className="hover:bg-muted flex min-h-10 items-center rounded-sm px-2 text-sm"

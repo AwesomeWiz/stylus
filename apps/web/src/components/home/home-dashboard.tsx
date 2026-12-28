@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavigationLink } from "@/components/layout/navigation-link";
 import type { Route } from "next";
 import { Plus, ArrowRight } from "lucide-react";
 import { attentionGroups, type AttentionItem } from "@/core/attention/public";
@@ -21,13 +21,12 @@ function AttentionRows({
     <ul className="divide-y border-y">
       {items.map((item) => (
         <li key={item.id}>
-          <Link
-            prefetch={false}
+          <NavigationLink
             href={item.href as Route}
             className="hover:bg-muted block min-h-11 py-3 focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <span className="text-sm font-medium break-words">
+              <span className="max-w-full min-w-0 text-sm font-medium [overflow-wrap:anywhere]">
                 {item.title}
               </span>
               <span className="text-muted-foreground text-xs">
@@ -52,7 +51,7 @@ function AttentionRows({
                 </span>
               ) : null}
             </div>
-          </Link>
+          </NavigationLink>
         </li>
       ))}
     </ul>
@@ -80,11 +79,10 @@ export function HomeDashboard({
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Home</h1>
           <p className="text-muted-foreground mt-1 text-sm">
-            Welcome back, {displayName}. Here’s what needs attention at{" "}
-            {organizationName}.
+            {organizationName} · {displayName}
           </p>
         </div>
-        <Link
+        <NavigationLink
           className={buttonVariants({
             variant: canMutate ? "primary" : "secondary",
           })}
@@ -98,18 +96,15 @@ export function HomeDashboard({
           ) : (
             "Review tasks"
           )}
-        </Link>
+        </NavigationLink>
       </header>
       <section aria-labelledby="daily-attention-heading">
         <h2 id="daily-attention-heading" className="font-semibold">
           Needs your attention
         </h2>
-        <p className="text-muted-foreground mt-1 mb-4 text-xs">
-          Blocked and overdue work first, then evaluations and approaching
-          commitments. Only explicit assignments and recorded dates are used.
-        </p>
+
         {groups.personal.length || groups.team.length ? (
-          <div className="space-y-6">
+          <div className="mt-4 space-y-6">
             {groups.personal.length ? (
               <section aria-label="For me">
                 <h3 className="mb-2 text-sm font-medium">For me</h3>
@@ -125,32 +120,35 @@ export function HomeDashboard({
           </div>
         ) : (
           <p className="text-muted-foreground border-y py-5 text-sm">
-            Nothing needs your attention right now.
+            <span>Nothing needs your attention right now.</span>
+            {canMutate
+              ? " Capture a customer observation in Working Notes or create a task."
+              : null}
           </p>
         )}
         <nav
           aria-label="Daily work"
           className="mt-3 flex flex-wrap gap-x-5 gap-y-1"
         >
-          <Link
+          <NavigationLink
             className="inline-flex min-h-11 items-center gap-1 text-sm underline"
             href="/tasks?view=my"
           >
             Your tasks
             <ArrowRight aria-hidden className="size-3" />
-          </Link>
-          <Link
+          </NavigationLink>
+          <NavigationLink
             className="inline-flex min-h-11 items-center text-sm underline"
             href="/tasks?milestones=1"
           >
             Milestones
-          </Link>
-          <Link
+          </NavigationLink>
+          <NavigationLink
             className="inline-flex min-h-11 items-center text-sm underline"
             href="/notes"
           >
             Working Notes
-          </Link>
+          </NavigationLink>
         </nav>
       </section>
       {groups.learning.length ? (
@@ -166,12 +164,12 @@ export function HomeDashboard({
           <h2 id="recent-activity-heading" className="font-semibold">
             Recent activity
           </h2>
-          <Link
+          <NavigationLink
             className="inline-flex min-h-11 items-center text-sm underline"
             href="/activity"
           >
             View all activity
-          </Link>
+          </NavigationLink>
         </div>
         <ActivityList compact events={activity} members={members} />
       </section>

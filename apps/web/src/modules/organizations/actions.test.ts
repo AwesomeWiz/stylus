@@ -61,7 +61,7 @@ describe("organization creation action", () => {
 
     await expect(
       createOrganizationAction(initialOrganizationActionState, formData),
-    ).rejects.toThrow("redirect:/");
+    ).rejects.toThrow("redirect:/home");
     expect(mocks.requireAuthenticatedUser).toHaveBeenCalledOnce();
     expect(mocks.rpc).toHaveBeenCalledWith("create_organization", {
       p_name: "Acme",

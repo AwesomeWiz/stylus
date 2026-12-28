@@ -32,14 +32,13 @@ export function AuthShell({
             <AuthVisualArtwork />
           </AuthVisual>
           <div className={styles.caption}>
-            <p className={styles.eyebrow}>A workspace for startup work</p>
             <h2 className={styles.headline}>
               Think clearly.
               <br />
               Build together.
             </h2>
             <p className={styles.support}>
-              Bring your ideas, your people and your next move together.
+              See what customers said and how it shaped your team’s work.
             </p>
           </div>
         </aside>

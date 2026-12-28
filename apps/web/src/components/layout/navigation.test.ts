@@ -8,7 +8,7 @@ import {
 } from "./navigation";
 
 describe("V2 application navigation", () => {
-  it("keeps three Core work destinations and Settings utility", () => {
+  it("keeps four Core work destinations and Settings utility", () => {
     expect(navigationGroups.map((group) => group.label)).toEqual([
       "Workspace",
       "Utility",
@@ -17,7 +17,7 @@ describe("V2 application navigation", () => {
       getApplicationNavigation([])
         .flatMap((group) => group.items)
         .map((item) => item.label),
-    ).toEqual(["Home", "Tasks", "Boards", "Settings"]);
+    ).toEqual(["Home", "Tasks", "Boards", "Working Notes", "Settings"]);
   });
   it("contributes exactly one Marketing entry when enabled and hides development fixtures", () => {
     const items = getApplicationNavigation(["marketing", "example"]).flatMap(
@@ -27,6 +27,7 @@ describe("V2 application navigation", () => {
       "Home",
       "Tasks",
       "Boards",
+      "Working Notes",
       "Marketing",
       "Settings",
     ]);
@@ -51,6 +52,11 @@ describe("V2 application navigation", () => {
       expect(globalNavigationPath(route)).toBe("/apps/marketing");
     for (const { href } of settingsNavigation)
       expect(globalNavigationPath(href)).toBe("/settings");
+    expect(globalNavigationPath("/notes")).toBe("/notes");
+    expect(navigationContext("/notes")).toBe("Working Notes");
+    expect(settingsNavigation.some((item) => item.href === "/notes")).toBe(
+      false,
+    );
     expect(globalNavigationPath("/activity")).toBe("/home");
     expect(globalNavigationPath("/whiteboards/id")).toBe("/whiteboards");
     expect(globalNavigationPath("/apps/marketing-forged")).toBe("/settings");

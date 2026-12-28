@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { Route } from "next";
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 
 import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -21,8 +21,16 @@ export function AuthForm({ mode, returnPath }: AuthFormProps) {
     initialAuthActionState,
   );
 
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state.status === "error")
+      form.current
+        ?.querySelector<HTMLElement>('[aria-invalid="true"]')
+        ?.focus();
+  }, [state]);
+
   return (
-    <form action={action} className="space-y-5" noValidate>
+    <form ref={form} action={action} className="space-y-5" noValidate>
       {returnPath ? (
         <input name="next" type="hidden" value={returnPath} />
       ) : null}
@@ -54,6 +62,12 @@ export function AuthForm({ mode, returnPath }: AuthFormProps) {
         type="password"
       />
 
+      {isSignup && state.status !== "success" ? (
+        <p className="text-muted-foreground text-sm">
+          If you receive a confirmation email, open the link to finish signing
+          up.
+        </p>
+      ) : null}
       {state.message ? (
         <p
           aria-live="polite"
@@ -106,6 +120,7 @@ function Field({
   placeholder,
   type = "text",
 }: FieldProps) {
+  const [value, setValue] = useState("");
   const errorId = `${name}-error`;
   const hintId = `${name}-hint`;
   const describedBy = error ? errorId : hint ? hintId : undefined;
@@ -122,6 +137,13 @@ function Field({
         autoComplete={autoComplete}
         id={name}
         name={name}
+        {...(type === "password"
+          ? {}
+          : {
+              value,
+              onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
+                setValue(event.target.value),
+            })}
         placeholder={placeholder}
         required
         type={type}
